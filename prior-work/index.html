@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="XLO-ZNS 선행논문 5편(SepBIT, Desnoyers, ConfZNS++, ZNSFQ, DNEFS)의 문제·수식·시뮬레이션을 분석하고 코드로 재현해 비교하는 26장짜리 웹 프레젠테이션.">
+<style>html{-webkit-text-size-adjust:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>XLO-ZNS Prior Work Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&family=Kaushan+Script&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --ink: #0B0B0C;          /* stage */
+  --panel: #141416;        /* raised surface */
+  --line: #26262B;         /* hairlines, tracks */
+  --text: #EEEDEB;         /* primary ink */
+  --muted: #8C8B93;        /* secondary ink */
+  --red: #E8302F;          /* the one accent; also the XLO-ZNS series */
+  --red-deep: #6E1214;     /* red card shadow end */
+  --context: #7A7A82;      /* prior-work series, deliberately neutral */
+  --display: "Anton", "Black Han Sans", "Arial Narrow", Impact, sans-serif;
+  --display-ko: "Black Han Sans", "Anton", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --script: "Kaushan Script", "Brush Script MT", cursive;
+  --ease: cubic-bezier(.16,.84,.24,1);
+  --navh: 64px;
+}
+html { scroll-snap-type: y proximity; scroll-behavior: auto; background: var(--ink); }
+body {
+  background: var(--ink); color: var(--text); font-family: var(--body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  overflow-x: hidden; -webkit-font-smoothing: antialiased;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--ink); }
+body::after { /* film grain */
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 40; opacity: .07; mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+::selection { background: var(--red); color: var(--text); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 2px; }
+
+/* ---------- nav ---------- */
+.nav {
+  position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 50;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: linear-gradient(var(--ink) 55%, rgba(11,11,12,0));
+}
+.nav-in { max-width: 1440px; margin: 0 auto; height: var(--navh); display: flex; align-items: center; gap: 24px; padding-inline: clamp(0px, 3vw, 40px); }
+.logo { font-family: var(--display); font-size: 22px; letter-spacing: .02em; text-decoration: none; display: flex; align-items: center; gap: 6px; }
+.logo i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); display: inline-block; transform: translateY(-1px); }
+.links { display: flex; gap: 22px; margin-left: auto; font-size: 13px; color: var(--muted); }
+.links a { text-decoration: none; padding: 4px 0; transition: color .2s; }
+.links a:hover, .links a.on { color: var(--text); }
+.links a.on { box-shadow: 0 2px 0 var(--red); }
+.count { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .08em; font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
+.count b { color: var(--text); font-weight: 500; }
+.fs { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.fs:hover { border-color: var(--red); }
+.progress { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--line); opacity: .6; }
+.progress i { display: block; height: 100%; width: 0; background: var(--red); transition: width .4s var(--ease); }
+
+/* ---------- slide frame ---------- */
+main { overflow-x: clip; }
+.slide { position: relative; min-height: 100svh; scroll-snap-align: start; display: flex; align-items: center; padding-block: calc(var(--navh) + 28px) 48px; }
+.wrap { position: relative; width: 100%; max-width: 1440px; margin: 0 auto; padding-inline: clamp(0px, 3vw, 40px); }
+.kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; margin: 0 0 18px; }
+.kicker b { color: var(--red); font-weight: 700; }
+.hl { font-family: var(--display-ko); font-weight: 400; font-size: clamp(34px, 3.5vw, 62px); line-height: 1.06; letter-spacing: -.005em; margin: 0 0 28px; text-wrap: balance; }
+.hl .ln { display: block; overflow: hidden; padding-block: .05em .07em; }
+.hl .ln > span { display: inline-block; }
+.red { color: var(--red); }
+.lede { color: var(--muted); max-width: 46ch; margin: 0; font-size: 15.5px; }
+.lede strong { color: var(--text); font-weight: 500; }
+.src { position: absolute; left: clamp(0px, 3vw, 40px); right: clamp(0px, 3vw, 40px); bottom: -34px; font-size: 11.5px; color: var(--muted); opacity: .8; line-height: 1.5; }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 88px); align-items: start; }
+.big { font-family: var(--display); font-size: clamp(64px, 8vw, 132px); line-height: .92; letter-spacing: .005em; margin: 8px 0 6px; font-variant-numeric: tabular-nums; }
+.big small { font-size: .45em; }
+.big-cap { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; color: var(--muted); margin: 0 0 22px; }
+.stats2 { display: flex; gap: 40px; flex-wrap: wrap; margin-bottom: 22px; }
+.stats2 .big { font-size: clamp(56px, 6vw, 104px); }
+
+/* ---------- bar chart ---------- */
+.chart { min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 12.5px; color: var(--muted); margin: 6px 0 22px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+.sw.x { background: var(--red); } .sw.p { background: var(--context); }
+.sw.w { background: repeating-linear-gradient(135deg, var(--red) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1.5px var(--red); }
+.grp { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; display: flex; align-items: center; gap: 12px; }
+.grp::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.rows { display: grid; gap: 4px; }
+.row { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr) minmax(0, 150px); align-items: center; gap: 18px; padding: 9px 0; border-bottom: 1px solid rgba(38,38,43,.6); cursor: default; }
+.row:hover { background: linear-gradient(90deg, rgba(232,48,47,.06), transparent 70%); }
+.who { min-width: 0; }
+.who b { display: block; font-weight: 500; font-size: 15px; line-height: 1.3; }
+.who b.me { color: var(--text); }
+.who b.me::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--red); border-radius: 50%; margin-right: 8px; transform: translateY(-2px); }
+.who small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.track { position: relative; height: 14px; }
+.track .zero { position: absolute; top: -8px; bottom: -8px; width: 1px; background: var(--muted); opacity: .5; }
+.bar { position: absolute; top: 0; height: 14px; }
+.bar.pos { border-radius: 0 4px 4px 0; transform-origin: left center; }
+.bar.neg { border-radius: 4px 0 0 4px; transform-origin: right center; }
+.bar.x { background: var(--red); }
+.bar.p { background: var(--context); }
+.bar.w { background: repeating-linear-gradient(135deg, var(--red) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--red); }
+.val { font-family: var(--display); font-size: 21px; letter-spacing: .01em; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.val em { font-style: normal; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; color: var(--red); border: 1px solid var(--red); border-radius: 999px; padding: 2px 7px; margin-right: 8px; vertical-align: 3px; }
+.axis { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr) minmax(0, 150px); gap: 18px; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; margin-top: 10px; }
+.axis .ax { display: flex; justify-content: space-between; }
+
+/* ---------- hero ---------- */
+#intro .wrap { min-height: calc(100svh - var(--navh) - 76px); display: flex; flex-direction: column; justify-content: center; }
+.giant {
+  position: absolute; left: 50%; top: 4%; transform: translateX(-50%); z-index: 0; pointer-events: none;
+  font-family: var(--display); font-size: clamp(56px, 17.6vw, 300px); line-height: .86; letter-spacing: -.005em; white-space: nowrap; color: var(--red);
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, rgba(0,0,0,.18) 92%); mask-image: linear-gradient(180deg, #000 30%, rgba(0,0,0,.18) 92%);
+}
+.hero { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) auto minmax(0, .8fr); gap: clamp(24px, 4vw, 72px); align-items: end; margin-top: clamp(80px, 13vw, 210px); }
+.hello { font-family: var(--script); font-size: clamp(30px, 3vw, 46px); line-height: 1; margin: 0 0 4px; transform: rotate(-4deg); transform-origin: left bottom; display: inline-block; }
+.name { font-family: var(--display); font-size: clamp(64px, 8.2vw, 140px); line-height: .9; margin: 0; letter-spacing: .005em; }
+.role { font-family: var(--display); color: var(--red); font-size: clamp(18px, 1.6vw, 26px); line-height: 1.1; letter-spacing: .03em; margin: 14px 0 14px; }
+.hero .lede { font-size: 15px; max-width: 40ch; }
+.cta { display: inline-flex; align-items: center; gap: 12px; margin-top: 22px; background: var(--red); color: var(--text); text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 18px; border-radius: 2px; }
+.cta:hover { background: #c9201f; }
+.zones { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.zcols { display: flex; gap: 6px; height: clamp(200px, 26vw, 330px); align-items: flex-end; }
+.zcol { width: clamp(9px, 1vw, 15px); height: 100%; background: var(--panel); border-radius: 3px; position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.zcol i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 3px 3px 0 0; transform-origin: bottom; }
+.zcap { font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: .12em; text-align: center; }
+.hstats { display: grid; gap: 18px; justify-items: end; text-align: right; }
+.hstat .n { font-family: var(--display); font-size: clamp(36px, 3.6vw, 60px); line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; }
+.hstat .t { font-size: 12.5px; color: var(--muted); }
+.byline { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 40px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); letter-spacing: .08em; }
+
+/* ---------- rules (timeline) ---------- */
+.tl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 44px; border-top: 1px solid var(--line); }
+.tl > div { position: relative; padding: 30px 28px 6px 0; }
+.tl > div::before { content: ""; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; background: var(--red); border-radius: 50%; }
+.tl .k { font-family: var(--display); color: var(--red); font-size: 44px; line-height: 1; }
+.tl h3 { font-family: var(--display-ko); font-weight: 400; font-size: 26px; margin: 12px 0 14px; line-height: 1.2; }
+.tl p { margin: 0 0 10px; font-size: 14.5px; color: var(--muted); max-width: 38ch; }
+.tl p b { color: var(--text); font-weight: 500; display: block; font-size: 11px; font-family: var(--mono); letter-spacing: .1em; margin-bottom: 2px; }
+.tl p.me b { color: var(--red); }
+.tl p.me { color: var(--text); }
+
+/* ---------- util: other weight class ---------- */
+.heavy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+.heavy div { border-top: 1px solid var(--line); padding-top: 12px; }
+.heavy .n { font-family: var(--display); font-size: clamp(30px, 3vw, 46px); line-height: 1; }
+.heavy .t { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+/* ---------- reset: unmeasured axes ---------- */
+.journey { position: relative; padding-left: 30px; display: grid; gap: 26px; }
+.journey::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: var(--red); transform-origin: top; }
+.journey > div { position: relative; }
+.journey > div::before { content: ""; position: absolute; left: -30px; top: 8px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); box-shadow: inset 0 0 0 2px var(--red); }
+.journey .lab { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--muted); }
+.journey .n { font-family: var(--display); font-size: clamp(40px, 4vw, 64px); line-height: 1; margin: 4px 0; }
+.journey .t { font-size: 14px; color: var(--muted); max-width: 44ch; }
+
+/* ---------- crypto ---------- */
+.tracks { display: grid; gap: 26px; }
+.trk-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.trk-head b { font-weight: 500; font-size: 17px; }
+.trk-head .pct { font-family: var(--display); font-size: clamp(34px, 3.4vw, 54px); line-height: 1; font-variant-numeric: tabular-nums; }
+.trk-sub { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin: 2px 0 10px; letter-spacing: .03em; }
+.trk { height: 14px; background: var(--line); border-radius: 4px; position: relative; overflow: hidden; }
+.trk i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--red); border-radius: 4px; transform-origin: left; }
+.redcard {
+  position: relative; border-radius: 6px; padding: clamp(24px, 3vw, 40px); overflow: hidden;
+  background: linear-gradient(155deg, #B71F20 0%, #8C1617 45%, var(--red-deep) 100%);
+  box-shadow: 0 30px 80px rgba(232,48,47,.18);
+}
+.redcard .sig { font-family: var(--script); font-size: clamp(34px, 3.2vw, 50px); line-height: 1; margin: 0 0 22px; transform: rotate(-4deg); display: inline-block; }
+.redcard .lab { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: rgba(255,235,232,.75); text-transform: uppercase; }
+.redcard .n { font-family: var(--display); font-size: clamp(48px, 4.6vw, 76px); line-height: 1; margin: 6px 0 4px; }
+.redcard .t { font-size: 13.5px; color: rgba(255,240,238,.85); max-width: 40ch; }
+.redcard hr { border: 0; border-top: 1px solid rgba(255,255,255,.22); margin: 22px 0; }
+.redcard .foot { font-size: 14.5px; font-weight: 500; }
+
+/* ---------- new axis ---------- */
+.laurel { display: flex; align-items: center; gap: 4px; margin: 4px 0 4px -8px; }
+.laurel svg { width: clamp(46px, 4.4vw, 70px); height: auto; flex: none; }
+.laurel .big { margin: 0; color: var(--text); }
+.kb { display: grid; gap: 12px; margin: 18px 0 20px; max-width: 520px; }
+.kb .row { grid-template-columns: minmax(0, 120px) minmax(0, 1fr) minmax(0, 80px); padding: 4px 0; border: 0; }
+.plot { background: var(--panel); border-radius: 6px; padding: clamp(18px, 2.4vw, 32px); box-shadow: inset 0 0 0 1px var(--line); }
+.plot h4 { margin: 0 0 4px; font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+.plot svg { width: 100%; height: auto; display: block; overflow: visible; }
+.plot .note { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
+.gridl { stroke: var(--line); stroke-width: 1; }
+.tick { fill: var(--muted); font-family: var(--mono); font-size: 12px; }
+.lab-l { fill: var(--text); font-family: var(--body); font-size: 13px; font-weight: 500; }
+.ln-p { stroke: var(--context); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ln-x { stroke: var(--red); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.pt { stroke: var(--panel); stroke-width: 2; }
+.hit { fill: transparent; cursor: default; }
+
+/* ---------- summary ---------- */
+.sumhl { font-family: var(--display-ko); font-size: clamp(38px, 5vw, 86px); line-height: 1.04; margin: 0 0 40px; font-weight: 400; text-wrap: balance; }
+.sumhl .ln { display: block; overflow: hidden; padding-block: .05em .07em; }
+.sumhl .ln > span { display: inline-block; }
+.sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.1fr); gap: clamp(20px, 2.6vw, 40px); align-items: stretch; }
+.col h3 { font-family: var(--mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; color: var(--muted); font-weight: 500; }
+.col h3::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--muted)); }
+.col ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.col li { border-top: 1px solid var(--line); padding: 14px 0; }
+.col li b { display: block; font-family: var(--display); font-size: clamp(24px, 2.2vw, 34px); font-weight: 400; line-height: 1.05; letter-spacing: .01em; }
+.col li span { font-size: 12.5px; color: var(--muted); }
+.next .n { font-family: var(--display); font-size: clamp(40px, 3.8vw, 64px); line-height: .95; margin: 2px 0 14px; }
+
+/* ---------- tooltip & fx ---------- */
+#tip { position: fixed; z-index: 70; pointer-events: none; max-width: 280px; background: #1C1C1F; color: var(--text); font-size: 12.5px; line-height: 1.45; padding: 9px 11px; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.5), inset 0 0 0 1px var(--line); opacity: 0; transition: opacity .12s; }
+#tip.on { opacity: 1; }
+#fx { position: fixed; inset: 0; pointer-events: none; z-index: 45; }
+.hint { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--muted); }
+
+/* ---------- entrance motion (only while a section plays; content is fully visible at rest) ---------- */
+@keyframes rise { from { transform: translateY(112%); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(22px); } }
+@keyframes growX { from { transform: scaleX(0); } }
+@keyframes growY { from { transform: scaleY(0); } }
+@keyframes giant { from { opacity: 0; transform: translate(-50%, 9%); letter-spacing: .06em; } }
+@keyframes draw { from { stroke-dashoffset: var(--len); } }
+@keyframes pop { from { opacity: 0; transform: scale(.4); } }
+.play .ln > span { animation: rise 1s var(--ease) both; animation-delay: calc(140ms + var(--i, 0) * 110ms); }
+.play .fx-up { animation: fadeUp .9s var(--ease) both; animation-delay: var(--d, .35s); }
+.play .bar, .play .trk i { animation: growX 1.1s var(--ease) both; animation-delay: calc(.45s + var(--i, 0) * 70ms); }
+.play .zcol i { animation: growY 1.2s var(--ease) both; animation-delay: calc(.5s + var(--i, 0) * 55ms); }
+.play .giant { animation: giant 1.5s var(--ease) both; }
+.play .journey::before { animation: growY 1.3s var(--ease) both .35s; }
+.play .draw { stroke-dasharray: var(--len); animation: draw 1.6s var(--ease) both .55s; }
+.play .pt { animation: pop .5s var(--ease) both; animation-delay: calc(1.2s + var(--i, 0) * 80ms); transform-box: fill-box; transform-origin: center; }
+.play .hello { animation: fadeUp .9s var(--ease) both .1s; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  .links { display: none; }
+  .count { margin-left: auto; }
+  .sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  :root { --navh: 56px; }
+  .fs { display: none; }
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .hero { grid-template-columns: minmax(0, 1fr); align-items: start; margin-top: 30vw; }
+  .zones { order: 3; align-items: flex-start; }
+  .hstats { justify-items: start; text-align: left; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tl { grid-template-columns: minmax(0, 1fr); }
+  .heavy { grid-template-columns: minmax(0, 1fr); }
+  .src { position: static; margin-top: 28px; }
+  .slide { padding-block: calc(var(--navh) + 24px) 40px; }
+}
+@media (max-width: 560px) {
+  .row, .axis { grid-template-columns: minmax(0, 1fr) minmax(0, 96px); gap: 6px 12px; }
+  .row .track, .axis .ax { grid-column: 1 / -1; grid-row: 2; }
+  .axis span:first-child, .axis span:last-child { display: none; }
+  .val { font-size: 18px; }
+  .val em { display: none; }
+  .sum { grid-template-columns: minmax(0, 1fr); }
+  .hstats { grid-template-columns: minmax(0, 1fr); }
+  .kb .row { grid-template-columns: minmax(0, 1fr) minmax(0, 80px); }
+}
+/* "calm" = the viewer's system asks for reduced motion and they have not switched motion back on */
+html.calm *, html.calm *::before, html.calm *::after { animation: none !important; transition: none !important; }
+html.calm #fx { display: none; }
+.mo { border-color: var(--red); }
+@media (max-width: 900px) { .fs.mo { display: inline-block; } }
+
+
+/* ---------- 이 덱에만 있는 블록 ---------- */
+.slide { box-sizing: border-box; }   /* 한 장 = 한 화면 (원본은 content-box라 140px 더 김) */
+sup, sub { font-size: .68em; line-height: 0; }
+body { word-break: keep-all; overflow-wrap: anywhere; }
+.hl .sub { font-size: .56em; line-height: 1.12; }
+.items { display: grid; border-top: 1px solid var(--line); }
+.item { display: grid; grid-template-columns: 64px 118px minmax(0, 1fr); gap: 0 18px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--line); position: relative; }
+.item .k { font-family: var(--display); color: var(--red); font-size: 34px; line-height: 1; }
+.item h3 { font-family: var(--display-ko); font-weight: 400; font-size: 22px; margin: 0; line-height: 1.2; }
+.item p { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.55; }
+.item.me h3 { color: var(--red); } .item.me p { color: var(--text); }
+.item.me::before { content: ""; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; background: var(--red); border-radius: 50%; }
+.math { display: grid; gap: 0; }
+.math h4 b { color: var(--red); margin-right: 8px; }
+.eq { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: clamp(15px, 1.2vw, 19px); }
+.eq em { font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; white-space: nowrap; }
+.journey .n { font-family: var(--display-ko); font-size: clamp(26px, 2.4vw, 38px); }
+.journey .t { color: var(--text); opacity: .82; font-size: 15px; max-width: 52ch; }
+.codehl { font-family: var(--display); font-size: clamp(30px, 3vw, 50px); margin-bottom: 8px; }
+.code { margin: 18px 0 0; background: var(--panel); border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line); padding: clamp(12px, 1.6vw, 20px) clamp(16px, 2.2vw, 30px); font-family: var(--mono); font-size: clamp(11px, min(.9vw, 1.5vh), 14.5px); line-height: 1.42; overflow-x: auto; overflow-y: hidden; color: var(--text); }
+.code .cl { display: block; white-space: pre; }
+.code .cl i { font-style: normal; color: #4A4A51; display: inline-block; width: 3.2ch; margin-right: 1.6ch; user-select: none; }
+.code .cl em { font-style: normal; color: var(--muted); }
+.cmpsplit { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
+.cmp { width: 100%; border-collapse: collapse; font-size: 14px; margin: 0 0 22px; }
+.cmp thead th { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); text-align: left; font-weight: 500; padding: 0 10px 10px 0; border-bottom: 1px solid var(--muted); }
+.cmp thead th.red { color: var(--red); }
+.cmp tbody th { text-align: left; font-weight: 500; color: var(--muted); font-size: 13px; padding: 12px 10px 12px 0; white-space: nowrap; vertical-align: top; }
+.cmp td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: #C9C8CE; line-height: 1.45; }
+.cmp tbody th { border-bottom: 1px solid var(--line); }
+.cmp td:last-child { color: var(--text); }
+.redcard .foot { font-size: 15px; line-height: 1.6; margin: 8px 0 0; }
+.vbar { transform-box: fill-box; transform-origin: bottom; }
+.vl { fill: #C9C8CE; font-family: var(--mono); font-size: 11.5px; }
+@keyframes fadeIn { from { opacity: 0; } }
+.play .vbar { animation: growY 1.1s var(--ease) both; animation-delay: calc(.5s + var(--i, 0) * 60ms); }
+.play .vl { animation: fadeIn .6s var(--ease) both; animation-delay: calc(1.2s + var(--i, 0) * 60ms); }
+.play .code .cl { animation: fadeUp .55s var(--ease) both; animation-delay: calc(.45s + var(--i, 0) * 28ms); }
+@media (max-width: 900px) { .cmpsplit { grid-template-columns: minmax(0, 1fr); } .item { grid-template-columns: 48px minmax(0, 1fr); } .item p { grid-column: 2; } }
+
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="슬라이드">
+  <div class="nav-in">
+    <a class="logo" href="#intro">XLO-ZNS<i></i></a>
+    <div class="links"><a href="#sepbit-1">SepBIT</a><a href="#desnoyers-1">Desnoyers</a><a href="#zinc-1">ConfZNS++</a><a href="#znsfq-1">ZNSFQ</a><a href="#dnefs-1">DNEFS</a></div>
+    <span class="count" id="count"><b>01</b> / 26</span>
+    <button class="fs mo" id="mo" type="button" hidden>모션 켜기</button>
+    <button class="fs" id="fs" type="button">전체화면</button>
+  </div>
+  <div class="progress"><i id="prog"></i></div>
+</nav>
+
+<main>
+<section class="slide" id="intro" aria-label="표지" data-n="1">
+  <div class="wrap">
+    <div class="giant" aria-hidden="true">PRIOR WORK</div>
+    <div class="hero">
+      <div>
+        <span class="hello">Hello, this is</span>
+        <h1 class="name">XLO-ZNS.</h1>
+        <p class="role">PRIOR WORK REVIEW<br>5 PAPERS</p>
+        <p class="lede">참고문헌 53편 중 다섯 편을 골라 <strong>문제·수식·시뮬레이션</strong>을 분석하고, 코드로 재현해 내 논문과 비교합니다.</p>
+        <a class="cta" href="#sepbit-1">분석 시작 <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="zones fx-up" style="--d:.3s" aria-label="열린 존 14개" data-tip="존 하나에 키 도메인 하나. XLO-ZNS가 다섯 선행연구와 갈라지는 지점입니다.">
+        <div class="zcols" id="zcols"></div>
+        <figcaption class="zcap">14 OPEN ZONES · 5 PAPERS</figcaption>
+      </figure>
+      <div class="hstats">
+        <div class="hstat fx-up" style="--d:.55s"><div class="n"><span class="cnt" data-to="5">5</span></div><div class="t">선행논문</div></div>
+        <div class="hstat fx-up" style="--d:.7s"><div class="n"><span class="cnt" data-to="25">25</span></div><div class="t">분석 슬라이드</div></div>
+        <div class="hstat fx-up" style="--d:.85s"><div class="n"><span class="cnt" data-to="5">5</span></div><div class="t">재현 시뮬레이션</div></div>
+      </div>
+    </div>
+    <div class="byline"><span>이현창 · 전남대학교 · 2026.11</span><span>SepBIT · Desnoyers · ConfZNS++ · ZNSFQ · DNEFS</span><span class="hint">↓ 스크롤 · 방향키 · 스페이스</span></div>
+  </div>
+</section>
+
+<section class="slide" id="sepbit-1" aria-label="SepBIT 문제와 방법" data-n="2">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="kicker"><b>01</b> / Paper 1/5 · SepBIT — 문제 → 방법</p>
+        <h2 class="hl" style="font-size:clamp(40px,5vw,86px)"><span class="ln" style="--i:0"><span>SepBIT</span></span><span class="ln sub" style="--i:1"><span class="red">블록 무효화 시점(BIT) 추론으로 데이터 분리</span></span></h2>
+        <p class="big-cap fx-up" style="--d:.4s">Wang, Li, Lee et al. · USENIX FAST '22</p>
+        <p class="lede fx-up" style="--d:.5s"><strong class="red">1–5</strong> 문제 정의 · 해결 목적 · 해결 범위 · 해결 수단 · 해결 방법</p>
+      </div>
+      <div class="items">
+        <div class="item fx-up" style="--d:0.35s"><div class="k">01</div><h3>문제 정의</h3><p>Log-structured 저장소의 GC가 유효 블록을 다시 써서 쓰기 증폭(WA)이 생긴다. 기존 hot/cold(온도) 기반 배치는 함께 무효화될 블록을 정확히 묶지 못한다</p></div>
+        <div class="item fx-up" style="--d:0.47s"><div class="k">02</div><h3>해결 목적</h3><p>미래 정보 없이 무효화 시점(BIT)이 비슷한 블록끼리 같은 세그먼트에 모아 WA를 최소화 (미래를 알면 WA = 1)</p></div>
+        <div class="item fx-up" style="--d:0.59s"><div class="k">03</div><h3>해결 범위</h3><p>클라우드 블록 스토리지 볼륨(Alibaba 186개, Tencent 271개), 쓰기 요청만, 볼륨별 독립 GC, Greedy·Cost-Benefit 선택</p></div>
+        <div class="item fx-up" style="--d:0.71s"><div class="k">04</div><h3>해결 수단</h3><p>사용자 쓰기 블록은 같은 LBA의 이전 블록 수명 v로, GC 재기록 블록은 나이 g로 BIT를 추론 (전역 단조 타이머)</p></div>
+        <div class="item fx-up me" style="--d:0.83s"><div class="k">05</div><h3>해결 방법</h3><p>6개 클래스: 사용자 쓰기 2개(v &lt; ℓ 단명 / 장명), GC 재기록 4개(Class 1 출신 / g &lt; 4ℓ / g &lt; 16ℓ / 그 이상). ℓ = 회수된 Class 1 세그먼트의 평균 수명</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="sepbit-2" aria-label="SepBIT 수식과 시뮬레이션" data-n="3">
+  <div class="wrap">
+    <div class="split cmpsplit">
+      <div>
+        <p class="kicker"><b>02</b> / Paper 1/5 · SepBIT — 수식 · 시뮬레이션</p>
+        <h2 class="hl" style="font-size:clamp(30px,3.2vw,54px)"><span class="ln" style="--i:0"><span>SepBIT</span></span><span class="ln" style="--i:1"><span class="red">수식과 시뮬레이션</span></span></h2>
+        <div class="plot math fx-up" style="--d:.35s">
+          <h4><b>06</b> 수학적 표현</h4>
+          <div class="eq fx-up" style="--d:0.50s"><span>Pr(u ≤ u<sub>0</sub> | v ≤ v<sub>0</sub>) = Σ<sub>i</sub> (1−(1−p<sub>i</sub>)<sup>u0</sup>)(1−(1−p<sub>i</sub>)<sup>v0</sup>) p<sub>i</sub> / Σ<sub>i</sub> (1−(1−p<sub>i</sub>)<sup>v0</sup>) p<sub>i</sub></span><em>§3.2</em></div>
+          <div class="eq fx-up" style="--d:0.60s"><span>Pr(u ≤ g<sub>0</sub>+r<sub>0</sub> | u ≥ g<sub>0</sub>) = Σ<sub>i</sub> p<sub>i</sub>((1−p<sub>i</sub>)<sup>g0</sup> − (1−p<sub>i</sub>)<sup>g0+r0</sup>) / Σ<sub>i</sub> p<sub>i</sub>(1−p<sub>i</sub>)<sup>g0</sup></span><em>§3.3</em></div>
+          <div class="eq fx-up" style="--d:0.70s"><span>p<sub>i</sub> = i<sup>−α</sup> / Σ<sub>j</sub> j<sup>−α</sup></span><em>Zipf</em></div>
+          <div class="eq fx-up" style="--d:0.80s"><span>WA = (사용자 쓰기 + GC 재기록) / 사용자 쓰기</span><em>정의</em></div>
+          <p class="note">u: 새 블록 수명, v: 이전 블록 수명, g: 나이, r: 잔여 수명 (블록 단위)</p>
+        </div>
+      </div>
+      <div class="journey">
+        <div class="fx-up" style="--d:0.45s"><div class="lab">07</div><div class="n">시뮬레이션 모델링</div><div class="t">Zipf 해석: n = 10×2<sup>18</sup> LBA(4 KiB, WSS 10 GiB). Trace 기반 log-structured 시뮬레이터: 세그먼트 512 MiB, GP 15%에서 GC</div></div>
+        <div class="fx-up" style="--d:0.63s"><div class="lab">08</div><div class="n">시뮬레이션 수행</div><div class="t">NoSep·SepGC + 기존 8개(DAC, SFS, ML, ETI, MQ, SFR, FADaC, WARCIP) + 미래 지식(FK) 비교, Exp#1~9, ZenFS 프로토타입</div></div>
+        <div class="fx-up" style="--d:0.81s"><div class="lab">09</div><div class="n red">시뮬레이션 결과</div><div class="t">α = 1이면 추론 정확도 ≥ 87.1%, α = 0이면 9.5%. 전체 WA는 NoSep 대비 −28.5%(Greedy)·−39.8%(CB), 기존 기법 대비 −9.1~20.2%</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="sepbit-3" aria-label="SepBIT 재현 코드 1/2" data-n="4">
+  <div class="wrap">
+    <p class="kicker"><b>03</b> / Paper 1/5 · SepBIT — 재현 코드 1/2</p>
+    <h2 class="hl codehl"><span class="ln" style="--i:0"><span>sim1_sepbit.py <span class="red">1/2</span></span></span></h2>
+    <p class="lede fx-up" style="--d:.3s;max-width:none">Zipf 요청 생성, 세그먼트 기록, 클래스 분류(SepBIT 알고리즘 1의 UserWrite·GCWrite)까지입니다.</p>
+    <pre class="code fx-up" style="--d:.3s"><code><span class="cl" style="--i:0"><i> 1</i><em># SepBIT 재현: Zipf 쓰기 + log-structured GC(Greedy) 에서 배치 정책별 WA 비교</em></span><span class="cl" style="--i:1"><i> 2</i>import numpy as np, json, sys</span><span class="cl" style="--i:2"><i> 3</i>N, SEG = 1 &lt;&lt; 14, 256                    <em># LBA 수, 세그먼트당 블록 수</em></span><span class="cl" style="--i:3"><i> 4</i>CAP = int(N / (1 - 0.15) / SEG) + 8      <em># 물리 세그먼트 수 (여유 15%)</em></span><span class="cl" style="--i:4"><i> 5</i></span><span class="cl" style="--i:5"><i> 6</i>def run(policy, alpha, W=30 * N, seed=1):</span><span class="cl" style="--i:6"><i> 7</i>    rng = np.random.default_rng(seed)</span><span class="cl" style="--i:7"><i> 8</i>    p = 1 / np.arange(1, N + 1) ** alpha; p /= p.sum()</span><span class="cl" style="--i:8"><i> 9</i>    reqs = rng.choice(N, W, p=p)</span><span class="cl" style="--i:9"><i>10</i>    seg_of = np.full(N, -1); wtime = np.zeros(N, int)   <em># LBA → 세그먼트, 마지막 user write 시각</em></span><span class="cl" style="--i:10"><i>11</i>    segs, opn = {}, {}                                  <em># sid → 유효 LBA 집합, class → 열린 sid</em></span><span class="cl" style="--i:11"><i>12</i>    meta, nid, ell = {}, 0, np.inf                      <em># sid → [class, 생성시각, 쓴 블록 수]</em></span><span class="cl" style="--i:12"><i>13</i>    tot, nc, user, gcw = 0, 0, 0, 0</span><span class="cl" style="--i:13"><i>14</i>    def append(lba, cls, t):</span><span class="cl" style="--i:14"><i>15</i>        nonlocal nid</span><span class="cl" style="--i:15"><i>16</i>        s = opn.get(cls)</span><span class="cl" style="--i:16"><i>17</i>        if s is None or meta[s][2] &gt;= SEG:     <em># 세그먼트 가득 → 새로 열기</em></span><span class="cl" style="--i:17"><i>18</i>            s = nid; nid += 1; segs[s] = set(); meta[s] = [cls, t, 0]; opn[cls] = s</span><span class="cl" style="--i:18"><i>19</i>        segs[s].add(lba); meta[s][2] += 1; seg_of[lba] = s</span><span class="cl" style="--i:19"><i>20</i>    def classify(lba, t, gc):</span><span class="cl" style="--i:20"><i>21</i>        if policy == &quot;NoSep&quot;: return 0</span><span class="cl" style="--i:21"><i>22</i>        if policy == &quot;SepGC&quot;: return 1 if gc else 0</span><span class="cl" style="--i:22"><i>23</i>        if not gc:                                       <em># user write: 이전 블록 수명 v &lt; ℓ ?</em></span><span class="cl" style="--i:23"><i>24</i>            v = t - wtime[lba] if seg_of[lba] &gt;= 0 else np.inf</span><span class="cl" style="--i:24"><i>25</i>            return 1 if v &lt; ell else 2</span><span class="cl" style="--i:25"><i>26</i>        if meta[seg_of[lba]][0] == 1: return 3           <em># Class1 출신 GC 블록</em></span><span class="cl" style="--i:26"><i>27</i>        g = t - wtime[lba]                               <em># 나이로 Class 4/5/6</em></span><span class="cl" style="--i:27"><i>28</i>        return 4 if g &lt; 4 * ell else 5 if g &lt; 16 * ell else 6</span></code></pre>
+  </div>
+</section>
+
+<section class="slide" id="sepbit-4" aria-label="SepBIT 재현 코드 2/2" data-n="5">
+  <div class="wrap">
+    <p class="kicker"><b>04</b> / Paper 1/5 · SepBIT — 재현 코드 2/2</p>
+    <h2 class="hl codehl"><span class="ln" style="--i:0"><span>sim1_sepbit.py <span class="red">2/2</span></span></span></h2>
+    <p class="lede fx-up" style="--d:.3s;max-width:none">Greedy GC 루프와, 논문 3.2절 조건부확률 식을 그대로 옮긴 cond_prob 함수입니다.</p>
+    <pre class="code fx-up" style="--d:.3s"><code><span class="cl" style="--i:0"><i>29</i>    for t, lba in enumerate(reqs):</span><span class="cl" style="--i:1"><i>30</i>        if seg_of[lba] &gt;= 0: segs[seg_of[lba]].discard(lba)</span><span class="cl" style="--i:2"><i>31</i>        c = classify(lba, t, False); wtime[lba] = t; append(lba, c, t); user += 1</span><span class="cl" style="--i:3"><i>32</i>        while len(segs) &gt; CAP:                           <em># GC: 유효 블록 가장 적은 봉인 세그먼트</em></span><span class="cl" style="--i:4"><i>33</i>            sealed = [s for s in segs if s not in opn.values()]</span><span class="cl" style="--i:5"><i>34</i>            v = min(sealed, key=lambda s: len(segs[s]))</span><span class="cl" style="--i:6"><i>35</i>            if meta[v][0] == 1: tot += t - meta[v][1]; nc += 1</span><span class="cl" style="--i:7"><i>36</i>            if nc and nc % 16 == 0: ell = tot / nc</span><span class="cl" style="--i:8"><i>37</i>            for b in list(segs.pop(v)):</span><span class="cl" style="--i:9"><i>38</i>                gcw += 1; append(b, classify(b, t, True), t)</span><span class="cl" style="--i:10"><i>39</i>            del meta[v]</span><span class="cl" style="--i:11"><i>40</i>    return (user + gcw) / user</span><span class="cl" style="--i:12"><i>41</i></span><span class="cl" style="--i:13"><i>42</i>def cond_prob(alpha, u0, v0):                           <em># 논문 §3.2 식: Pr(u&lt;=u0 | v&lt;=v0)</em></span><span class="cl" style="--i:14"><i>43</i>    p = 1 / np.arange(1, N + 1) ** alpha; p /= p.sum()</span><span class="cl" style="--i:15"><i>44</i>    a, b = 1 - (1 - p) ** u0, 1 - (1 - p) ** v0</span><span class="cl" style="--i:16"><i>45</i>    return (a * b * p).sum() / (b * p).sum()</span><span class="cl" style="--i:17"><i>46</i></span><span class="cl" style="--i:18"><i>47</i>if __name__ == &quot;__main__&quot;:</span><span class="cl" style="--i:19"><i>48</i>    out = {a: {pol: round(run(pol, a, W=12 * N), 3) for pol in [&quot;NoSep&quot;, &quot;SepGC&quot;, &quot;SepBIT&quot;]}</span><span class="cl" style="--i:20"><i>49</i>           for a in [0.0, 0.6, 1.0]}</span><span class="cl" style="--i:21"><i>50</i>    out[&quot;prob&quot;] = {a: round(cond_prob(a, N // 4, N // 4), 3) for a in [0.0, 0.6, 1.0]}</span><span class="cl" style="--i:22"><i>51</i>    print(json.dumps(out)); json.dump(out, open(sys.argv[1], &quot;w&quot;))</span></code></pre>
+  </div>
+</section>
+
+<section class="slide" id="sepbit-5" aria-label="SepBIT와 XLO-ZNS 비교" data-n="6">
+  <div class="wrap">
+    <div class="split cmpsplit">
+      <div>
+        <p class="kicker"><b>05</b> / Paper 1/5 · SepBIT — 재현 결과와 상대 비교</p>
+        <h2 class="hl" style="font-size:clamp(34px,3.8vw,64px)"><span class="ln" style="--i:0"><span>SepBIT vs</span></span><span class="ln" style="--i:1"><span class="red">XLO-ZNS.</span></span></h2>
+        <div class="plot fx-up" style="--d:.35s"><h4>재현: 편향도 α별 WA (낮을수록 좋음)</h4><div class="legend" style="margin:8px 0 4px"><span><i class="sw" style="background:#4A4A51"></i>NoSep</span><span><i class="sw" style="background:#7A7A82"></i>SepGC</span><span><i class="sw" style="background:#E8302F"></i>SepBIT</span></div>
+<svg viewBox="0 0 670 330" role="img" aria-label="재현: 편향도 α별 WA (낮을수록 좋음)"><line class="gridl" x1="54" x2="620" y1="280" y2="280"/><text class="tick" x="44" y="284" text-anchor="end">0</text><line class="gridl" x1="54" x2="620" y1="194" y2="194"/><text class="tick" x="44" y="198" text-anchor="end">1</text><line class="gridl" x1="54" x2="620" y1="108" y2="108"/><text class="tick" x="44" y="112" text-anchor="end">2</text><line class="gridl" x1="54" x2="620" y1="22" y2="22"/><text class="tick" x="44" y="26" text-anchor="end">3</text><text class="tick" x="148.33333333333331" y="304" text-anchor="middle">α = 0 (균일)</text><text class="tick" x="337" y="304" text-anchor="middle">α = 0.6</text><text class="tick" x="525.6666666666666" y="304" text-anchor="middle">α = 1.0</text><rect class="vbar" x="80.83333333333331" y="99.314" width="43" height="180.686" rx="2" fill="#4A4A51" style="--i:0" data-tip="NoSep · α = 0 (균일) → 2.10"/><text class="vl" x="102.33333333333331" y="92.314" text-anchor="middle" style="--i:0">2.10</text><rect class="vbar" x="126.83333333333331" y="96.132" width="43" height="183.868" rx="2" fill="#7A7A82" style="--i:1" data-tip="SepGC · α = 0 (균일) → 2.14"/><text class="vl" x="148.33333333333331" y="89.132" text-anchor="middle" style="--i:1">2.14</text><rect class="vbar" x="172.83333333333331" y="85.46799999999999" width="43" height="194.532" rx="2" fill="#E8302F" style="--i:2" data-tip="SepBIT · α = 0 (균일) → 2.26"/><text class="vl" x="194.33333333333331" y="78.46799999999999" text-anchor="middle" style="--i:2">2.26</text><rect class="vbar" x="269.5" y="96.56200000000001" width="43" height="183.438" rx="2" fill="#4A4A51" style="--i:3" data-tip="NoSep · α = 0.6 → 2.13"/><text class="vl" x="291" y="89.56200000000001" text-anchor="middle" style="--i:3">2.13</text><rect class="vbar" x="315.5" y="100.346" width="43" height="179.654" rx="2" fill="#7A7A82" style="--i:4" data-tip="SepGC · α = 0.6 → 2.09"/><text class="vl" x="337" y="93.346" text-anchor="middle" style="--i:4">2.09</text><rect class="vbar" x="361.5" y="95.1" width="43" height="184.9" rx="2" fill="#E8302F" style="--i:5" data-tip="SepBIT · α = 0.6 → 2.15"/><text class="vl" x="383" y="88.1" text-anchor="middle" style="--i:5">2.15</text><rect class="vbar" x="458.16666666666663" y="128.29600000000002" width="43" height="151.70399999999998" rx="2" fill="#4A4A51" style="--i:6" data-tip="NoSep · α = 1.0 → 1.76"/><text class="vl" x="479.66666666666663" y="121.29600000000002" text-anchor="middle" style="--i:6">1.76</text><rect class="vbar" x="504.16666666666663" y="149.882" width="43" height="130.118" rx="2" fill="#7A7A82" style="--i:7" data-tip="SepGC · α = 1.0 → 1.51"/><text class="vl" x="525.6666666666666" y="142.882" text-anchor="middle" style="--i:7">1.51</text><rect class="vbar" x="550.1666666666666" y="159.858" width="43" height="120.142" rx="2" fill="#E8302F" style="--i:8" data-tip="SepBIT · α = 1.0 → 1.40"/><text class="vl" x="571.6666666666666" y="152.858" text-anchor="middle" style="--i:8">1.40</text></svg></div>
+      </div>
+      <div>
+        <table class="cmp fx-up" style="--d:.45s">
+          <thead><tr><th>항목</th><th>SepBIT</th><th class="red">XLO-ZNS (내 논문)</th></tr></thead>
+          <tbody>
+            <tr><th>분리 기준</th><td>추론한 무효화 시점(수명)</td><td>기밀성 클래스(키 도메인)</td></tr>
+            <tr><th>분리 단위</th><td>세그먼트 (볼륨 내부)</td><td>ZNS zone (테넌트 사이)</td></tr>
+            <tr><th>최적화 대상</th><td>WA</td><td>키 경계 Bk · 퇴출 비용 · WA</td></tr>
+            <tr><th>평가 방식</th><td>트레이스 + 프로토타입</td><td>이산사건 시뮬레이터 + Verilog</td></tr>
+            <tr><th>대표 수치</th><td>WA −9.1~20.2%</td><td>Bk 10~112배↓, WA −38.9~+9.7%</td></tr>
+          </tbody>
+        </table>
+        <div class="redcard fx-up" style="--d:.65s">
+          <div class="lab">Takeaway</div>
+          <p class="foot">재현에서도 α = 1일 때만 SepBIT가 이긴다(WA 1.397 vs NoSep 1.764). 균일하면 오히려 2.262 &gt; 2.101. XLO-ZNS 5.5절의 &quot;클래스가 수명을 따라야 WA 이득&quot; 조건과 같은 결론</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="desnoyers-1" aria-label="Desnoyers 문제와 방법" data-n="7">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="kicker"><b>01</b> / Paper 2/5 · Desnoyers — 문제 → 방법</p>
+        <h2 class="hl" style="font-size:clamp(40px,5vw,86px)"><span class="ln" style="--i:0"><span>Desnoyers</span></span><span class="ln sub" style="--i:1"><span class="red">SSD 쓰기 증폭의 해석적 모델</span></span></h2>
+        <p class="big-cap fx-up" style="--d:.4s">P. Desnoyers · ACM SYSTOR '12 (ACM TOS '14 확장판)</p>
+        <p class="lede fx-up" style="--d:.5s"><strong class="red">1–5</strong> 문제 정의 · 해결 목적 · 해결 범위 · 해결 수단 · 해결 방법</p>
+      </div>
+      <div class="items">
+        <div class="item fx-up" style="--d:0.35s"><div class="k">01</div><h3>문제 정의</h3><p>SSD는 erase block 단위로만 공간을 회수해 남은 유효 페이지를 복사해야 한다(WA). 지금까지 청소 정책은 시뮬레이션으로만 평가됐고 닫힌 해가 거의 없었다</p></div>
+        <div class="item fx-up" style="--d:0.47s"><div class="k">02</div><h3>해결 목적</h3><p>청소 정책별 WA를 닫힌 식으로 구해, 시뮬레이션으로는 어려운 최적화(여유공간 배분 등)에 쓰는 것</p></div>
+        <div class="item fx-up" style="--d:0.59s"><div class="k">03</div><h3>해결 범위</h3><p>페이지 매핑 FTL, 논리 U · 물리 T 블록(블록당 Np 페이지), 균일 및 hot/cold 랜덤 쓰기, LRU·Greedy·Windowed Greedy</p></div>
+        <div class="item fx-up" style="--d:0.71s"><div class="k">04</div><h3>해결 수단</h3><p>블록이 큐를 지나며 무효화되는 흐름의 균형식(유입률 A, 생존 확률)과 Lambert W 함수</p></div>
+        <div class="item fx-up me" style="--d:0.83s"><div class="k">05</div><h3>해결 방법</h3><p>① 균일 트래픽 LRU·Greedy 닫힌 해  ② hot/cold 트래픽 모델  ③ 이를 이용한 hot/cold 분리와 여유공간 최적 배분</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="desnoyers-2" aria-label="Desnoyers 수식과 시뮬레이션" data-n="8">
+  <div class="wrap">
+    <div class="split cmpsplit">
+      <div>
+        <p class="kicker"><b>02</b> / Paper 2/5 · Desnoyers — 수식 · 시뮬레이션</p>
+        <h2 class="hl" style="font-size:clamp(30px,3.2vw,54px)"><span class="ln" style="--i:0"><span>Desnoyers</span></span><span class="ln" style="--i:1"><span class="red">수식과 시뮬레이션</span></span></h2>
+        <div class="plot math fx-up" style="--d:.35s">
+          <h4><b>06</b> 수학적 표현</h4>
+          <div class="eq fx-up" style="--d:0.50s"><span>S<sub>f</sub> = (T−U)/T,   α = T/U = 1/(1−S<sub>f</sub>)</span><em>정의</em></div>
+          <div class="eq fx-up" style="--d:0.60s"><span>t = α + W(−α e<sup>−α</sup>),   A<sub>LRU</sub> = α / t</span><em>식 3, 4</em></div>
+          <div class="eq fx-up" style="--d:0.70s"><span>A<sub>Greedy</sub> ≈ A<sub>LRU</sub>(α′) / (1 + 1/2N<sub>p</sub>),   α′ = (1 + 1/2N<sub>p</sub>) α</span><em>식 15</em></div>
+          <div class="eq fx-up" style="--d:0.80s"><span>A = 1 + r/(e<sup>rα/fA</sup> − 1) + (1−r)/(e<sup>(1−r)α/(1−f)A</sup> − 1)</span><em>식 14</em></div>
+          <p class="note">S<sub>f</sub>: 여유 비율, W: Lambert W, 식 14는 hot/cold LRU (r: hot 쓰기 비율, f: hot 데이터 비율)</p>
+        </div>
+      </div>
+      <div class="journey">
+        <div class="fx-up" style="--d:0.45s"><div class="lab">07</div><div class="n">시뮬레이션 모델링</div><div class="t">C·Python 약 1,000줄 고속 시뮬레이터(ftlsim, 공개). 쓰기 프런티어 블록 1개 + 저수위 free list</div></div>
+        <div class="fx-up" style="--d:0.63s"><div class="lab">08</div><div class="n">시뮬레이션 수행</div><div class="t">U = 10<sup>5</sup>~3×10<sup>6</sup> 페이지, N<sub>p</sub> = 16~256, S<sub>f</sub> = 0.03~0.25, Rosenblum hot/cold (r, f), MSR·UMass 실제 트레이스</div></div>
+        <div class="fx-up" style="--d:0.81s"><div class="lab">09</div><div class="n red">시뮬레이션 결과</div><div class="t">Greedy 해석해와 시뮬레이션이 소수 셋째 자리까지 일치(S<sub>f</sub> = 0.11: 4.430 vs 4.432). hot/cold Greedy 근사 오차 &lt; 2%. 분리 + 여유공간 최적 배분 시 편향이 클수록 WA → 1.0</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="desnoyers-3" aria-label="Desnoyers 재현 코드 1/2" data-n="9">
+  <div class="wrap">
+    <p class="kicker"><b>03</b> / Paper 2/5 · Desnoyers — 재현 코드 1/2</p>
+    <h2 class="hl codehl"><span class="ln" style="--i:0"><span>sim2_desnoyers.py <span class="red">1/2</span></span></span></h2>
+    <p class="lede fx-up" style="--d:.3s;max-width:none">식 3·4·15를 함수로 옮기고, 시뮬레이터의 상태(논리→물리 매핑, 블록별 유효 페이지 수)를 만듭니다.</p>
+    <pre class="code fx-up" style="--d:.3s"><code><span class="cl" style="--i:0"><i> 1</i><em># Desnoyers 재현: 균일 랜덤 쓰기 + Greedy cleaning → 시뮬레이션 WA vs 닫힌 해(식 3·4·15)</em></span><span class="cl" style="--i:1"><i> 2</i>import numpy as np, json, sys</span><span class="cl" style="--i:2"><i> 3</i>from scipy.special import lambertw</span><span class="cl" style="--i:3"><i> 4</i></span><span class="cl" style="--i:4"><i> 5</i>def A_lru(alpha):                       <em># 식 (3)(4): t = α + W(−α e^−α),  A = α / t</em></span><span class="cl" style="--i:5"><i> 6</i>    t = alpha + lambertw(-alpha * np.exp(-alpha)).real</span><span class="cl" style="--i:6"><i> 7</i>    return alpha / t</span><span class="cl" style="--i:7"><i> 8</i></span><span class="cl" style="--i:8"><i> 9</i>def A_greedy(sf, Np):                   <em># 식 (15): α' = (1 + 1/2Np)·α,  A = A_LRU(α') / (1 + 1/2Np)</em></span><span class="cl" style="--i:9"><i>10</i>    alpha, k = 1 / (1 - sf), 1 + 1 / (2 * Np)</span><span class="cl" style="--i:10"><i>11</i>    return A_lru(k * alpha) / k</span><span class="cl" style="--i:11"><i>12</i></span><span class="cl" style="--i:12"><i>13</i>def simulate(sf, Np=64, U=2000, rounds=8, warm=3, seed=0):</span><span class="cl" style="--i:13"><i>14</i>    rng = np.random.default_rng(seed)</span><span class="cl" style="--i:14"><i>15</i>    T = round(U / (1 - sf))                         <em># 물리 블록 수, Sf = (T − U) / T</em></span><span class="cl" style="--i:15"><i>16</i>    L = U * Np                                      <em># 논리 페이지 수</em></span><span class="cl" style="--i:16"><i>17</i>    where = [l // Np for l in range(L)]             <em># 논리 페이지 → 물리 블록</em></span><span class="cl" style="--i:17"><i>18</i>    pages = [list(range(b * Np, (b + 1) * Np)) if b &lt; U else [] for b in range(T)]</span><span class="cl" style="--i:18"><i>19</i>    valid = np.zeros(T, int); valid[:U] = Np</span><span class="cl" style="--i:19"><i>20</i>    free = list(range(U, T)); front = free.pop()</span><span class="cl" style="--i:20"><i>21</i>    cnt = {&quot;phys&quot;: 0}</span></code></pre>
+  </div>
+</section>
+
+<section class="slide" id="desnoyers-4" aria-label="Desnoyers 재현 코드 2/2" data-n="10">
+  <div class="wrap">
+    <p class="kicker"><b>04</b> / Paper 2/5 · Desnoyers — 재현 코드 2/2</p>
+    <h2 class="hl codehl"><span class="ln" style="--i:0"><span>sim2_desnoyers.py <span class="red">2/2</span></span></span></h2>
+    <p class="lede fx-up" style="--d:.3s;max-width:none">프런티어가 차면 유효 페이지가 가장 적은 블록을 골라 복사하는 Greedy 청소입니다. 워밍업 후 WA를 잽니다.</p>
+    <pre class="code fx-up" style="--d:.3s"><code><span class="cl" style="--i:0"><i>22</i>    def put(lpn):                                   <em># 프런티어에 한 페이지 기록</em></span><span class="cl" style="--i:1"><i>23</i>        nonlocal front</span><span class="cl" style="--i:2"><i>24</i>        while len(pages[front]) == Np:              <em># 프런티어가 차면 새 블록 확보</em></span><span class="cl" style="--i:3"><i>25</i>            if free:</span><span class="cl" style="--i:4"><i>26</i>                front = free.pop(); continue</span><span class="cl" style="--i:5"><i>27</i>            valid[front] += Np + 1                  <em># 프런티어는 청소 대상에서 제외</em></span><span class="cl" style="--i:6"><i>28</i>            v = int(np.argmin(valid)); valid[front] -= Np + 1</span><span class="cl" style="--i:7"><i>29</i>            moved = [l for l in pages[v] if where[l] == v]   <em># Greedy: 유효 페이지 최소 블록</em></span><span class="cl" style="--i:8"><i>30</i>            pages[v], valid[v] = [], 0</span><span class="cl" style="--i:9"><i>31</i>            front = v                               <em># 지운 블록에 유효 페이지 복사</em></span><span class="cl" style="--i:10"><i>32</i>            for l in moved:</span><span class="cl" style="--i:11"><i>33</i>                pages[v].append(l); valid[v] += 1; cnt[&quot;phys&quot;] += 1</span><span class="cl" style="--i:12"><i>34</i>        pages[front].append(lpn); where[lpn] = front; valid[front] += 1; cnt[&quot;phys&quot;] += 1</span><span class="cl" style="--i:13"><i>35</i>    ext = 0</span><span class="cl" style="--i:14"><i>36</i>    for i, lpn in enumerate(rng.integers(0, L, rounds * L)):</span><span class="cl" style="--i:15"><i>37</i>        if i == warm * L: cnt[&quot;phys&quot;], ext = 0, 0   <em># 워밍업 이후만 측정</em></span><span class="cl" style="--i:16"><i>38</i>        valid[where[lpn]] -= 1; where[lpn] = -1     <em># 이전 사본 무효화</em></span><span class="cl" style="--i:17"><i>39</i>        put(lpn); ext += 1</span><span class="cl" style="--i:18"><i>40</i>    return cnt[&quot;phys&quot;] / ext                        <em># WA = 내부 쓰기 / 외부 쓰기</em></span><span class="cl" style="--i:19"><i>41</i></span><span class="cl" style="--i:20"><i>42</i>if __name__ == &quot;__main__&quot;:</span><span class="cl" style="--i:21"><i>43</i>    sfs = [0.07, 0.10, 0.15, 0.20, 0.25]</span><span class="cl" style="--i:22"><i>44</i>    out = {&quot;sf&quot;: sfs,</span><span class="cl" style="--i:23"><i>45</i>           &quot;analytic&quot;: [round(float(A_greedy(s, 64)), 3) for s in sfs],</span><span class="cl" style="--i:24"><i>46</i>           &quot;sim&quot;: [round(simulate(s), 3) for s in sfs]}</span><span class="cl" style="--i:25"><i>47</i>    print(json.dumps(out)); json.dump(out, open(sys.argv[1], &quot;w&quot;))</span></code></pre>
+  </div>
+</section>
+
+<section class="slide" id="desnoyers-5" aria-label="Desnoyers와 XLO-ZNS 비교" data-n="11">
+  <div class="wrap">
+    <div class="split cmpsplit">
+      <div>
+        <p class="kicker"><b>05</b> / Paper 2/5 · Desnoyers — 재현 결과와 상대 비교</p>
+        <h2 class="hl" style="font-size:clamp(34px,3.8vw,64px)"><span class="ln" style="--i:0"><span>Desnoyers vs</span></span><span class="ln" style="--i:1"><span class="red">XLO-ZNS.</span></span></h2>
+        <div class="plot fx-up" style="--d:.35s"><h4>재현: 여유 비율 Sf별 WA — 해석해 vs 시뮬레이션</h4><div class="legend" style="margin:8px 0 4px"><span><i class="sw" style="background:#7A7A82"></i>해석해 (식 15)</span><span><i class="sw" style="background:#E8302F"></i>시뮬레이션</span></div>
+<svg viewBox="0 0 670 330" role="img" aria-label="재현: 여유 비율 Sf별 WA — 해석해 vs 시뮬레이션"><line class="gridl" x1="54" x2="620" y1="280" y2="280"/><text class="tick" x="44" y="284" text-anchor="end">0</text><line class="gridl" x1="54" x2="620" y1="215.5" y2="215.5"/><text class="tick" x="44" y="219.5" text-anchor="end">2</text><line class="gridl" x1="54" x2="620" y1="151" y2="151"/><text class="tick" x="44" y="155" text-anchor="end">4</text><line class="gridl" x1="54" x2="620" y1="86.5" y2="86.5"/><text class="tick" x="44" y="90.5" text-anchor="end">6</text><line class="gridl" x1="54" x2="620" y1="22" y2="22"/><text class="tick" x="44" y="26" text-anchor="end">8</text><text class="tick" x="110.6" y="304" text-anchor="middle">0.07</text><text class="tick" x="223.8" y="304" text-anchor="middle">0.10</text><text class="tick" x="337" y="304" text-anchor="middle">0.15</text><text class="tick" x="450.2" y="304" text-anchor="middle">0.20</text><text class="tick" x="563.4000000000001" y="304" text-anchor="middle">0.25</text><rect class="vbar" x="67.952" y="67.15" width="41.148" height="212.85" rx="2" fill="#7A7A82" style="--i:0" data-tip="해석해 (식 15) · 0.07 → 6.60"/><text class="vl" x="88.526" y="60.150000000000006" text-anchor="middle" style="--i:0">6.60</text><rect class="vbar" x="112.1" y="66.02125000000001" width="41.148" height="213.97875" rx="2" fill="#E8302F" style="--i:1" data-tip="시뮬레이션 · 0.07 → 6.63"/><text class="vl" x="132.674" y="59.02125000000001" text-anchor="middle" style="--i:1">6.63</text><rect class="vbar" x="181.15200000000002" y="124.684" width="41.148" height="155.316" rx="2" fill="#7A7A82" style="--i:2" data-tip="해석해 (식 15) · 0.10 → 4.82"/><text class="vl" x="201.72600000000003" y="117.684" text-anchor="middle" style="--i:2">4.82</text><rect class="vbar" x="225.3" y="123.81325000000001" width="41.148" height="156.18675" rx="2" fill="#E8302F" style="--i:3" data-tip="시뮬레이션 · 0.10 → 4.84"/><text class="vl" x="245.87400000000002" y="116.81325000000001" text-anchor="middle" style="--i:3">4.84</text><rect class="vbar" x="294.352" y="171.86575" width="41.148" height="108.13425000000001" rx="2" fill="#7A7A82" style="--i:4" data-tip="해석해 (식 15) · 0.15 → 3.35"/><text class="vl" x="314.926" y="164.86575" text-anchor="middle" style="--i:4">3.35</text><rect class="vbar" x="338.5" y="171.54325" width="41.148" height="108.45675" rx="2" fill="#E8302F" style="--i:5" data-tip="시뮬레이션 · 0.15 → 3.36"/><text class="vl" x="359.074" y="164.54325" text-anchor="middle" style="--i:5">3.36</text><rect class="vbar" x="407.55199999999996" y="196.2145" width="41.148" height="83.78550000000001" rx="2" fill="#7A7A82" style="--i:6" data-tip="해석해 (식 15) · 0.20 → 2.60"/><text class="vl" x="428.126" y="189.2145" text-anchor="middle" style="--i:6">2.60</text><rect class="vbar" x="451.7" y="196.02100000000002" width="41.148" height="83.97899999999998" rx="2" fill="#E8302F" style="--i:7" data-tip="시뮬레이션 · 0.20 → 2.60"/><text class="vl" x="472.274" y="189.02100000000002" text-anchor="middle" style="--i:7">2.60</text><rect class="vbar" x="520.7520000000001" y="210.985" width="41.148" height="69.01499999999999" rx="2" fill="#7A7A82" style="--i:8" data-tip="해석해 (식 15) · 0.25 → 2.14"/><text class="vl" x="541.326" y="203.985" text-anchor="middle" style="--i:8">2.14</text><rect class="vbar" x="564.9000000000001" y="210.95274999999998" width="41.148" height="69.04725000000002" rx="2" fill="#E8302F" style="--i:9" data-tip="시뮬레이션 · 0.25 → 2.14"/><text class="vl" x="585.474" y="203.95274999999998" text-anchor="middle" style="--i:9">2.14</text></svg></div>
+      </div>
+      <div>
+        <table class="cmp fx-up" style="--d:.45s">
+          <thead><tr><th>항목</th><th>Desnoyers</th><th class="red">XLO-ZNS (내 논문)</th></tr></thead>
+          <tbody>
+            <tr><th>회수 주체</th><td>장치 내부 GC (FTL)</td><td>호스트 compaction (ZNS)</td></tr>
+            <tr><th>분리 라벨</th><td>정확한 hot/cold 라벨 가정</td><td>클래스 = 거칠고 틀릴 수 있는 수명 라벨</td></tr>
+            <tr><th>방법론</th><td>닫힌 해 + 시뮬레이션 검증</td><td>시뮬레이션 (닫힌 해 없음)</td></tr>
+            <tr><th>분리의 이득</th><td>비균일 손실 제거 + 여유공간 이동</td><td>MOR 28에서 +27.7% → 캡 적용 시 −3.8%</td></tr>
+          </tbody>
+        </table>
+        <div class="redcard fx-up" style="--d:.65s">
+          <div class="lab">Takeaway</div>
+          <p class="foot">재현 오차 ≤ 0.6%. 이 논문의 &quot;여유공간을 어디에 두느냐가 분리 이득을 정한다&quot;는 결론은 XLO-ZNS의 open zone 과잉 손해(5.5·5.10절)를 설명한다</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="zinc-1" aria-label="ConfZNS++ 문제와 방법" data-n="12">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="kicker"><b>01</b> / Paper 3/5 · ConfZNS++ — 문제 → 방법</p>
+        <h2 class="hl" style="font-size:clamp(40px,5vw,86px)"><span class="ln" style="--i:0"><span>ConfZNS++ · ZINC</span></span><span class="ln sub" style="--i:1"><span class="red">ZNS 관리 명령의 간섭</span></span></h2>
+        <p class="big-cap fx-up" style="--d:.4s">Doekemeijer, Maisenbacher, Ren et al. · ACM SYSTOR '24</p>
+        <p class="lede fx-up" style="--d:.5s"><strong class="red">1–5</strong> 문제 정의 · 해결 목적 · 해결 범위 · 해결 수단 · 해결 방법</p>
+      </div>
+      <div class="items">
+        <div class="item fx-up" style="--d:0.35s"><div class="k">01</div><h3>문제 정의</h3><p>ZNS·FDP의 관리 명령(reset, finish)이 일반 I/O와 같은 플래시 자원을 써서 간섭한다. 그런데 ZNS 연구 20편 이상이 쓰는 에뮬레이터에는 이 비용 모델이 없다</p></div>
+        <div class="item fx-up" style="--d:0.47s"><div class="k">02</div><h3>해결 목적</h3><p>관리 명령 간섭을 정량화하고, 이를 재현하는 에뮬레이터와 호스트 측 완화책을 제시</p></div>
+        <div class="item fx-up" style="--d:0.59s"><div class="k">03</div><h3>해결 범위</h3><p>WD ZN540(zone 904개 × 1,077 MiB, active 최대 14) 외 FDP·ZNS SSD 2종, reset·finish, 설계 10가지</p></div>
+        <div class="item fx-up" style="--d:0.71s"><div class="k">04</div><h3>해결 수단</h3><p>fio 전경 I/O + 배경 관리 명령의 강도(0·25·50%)와 동시성(CL) 스윕, 간섭 지표 M_Inter</p></div>
+        <div class="item fx-up me" style="--d:0.83s"><div class="k">05</div><h3>해결 방법</h3><p>ConfZNS++(FEMU·ConfZNS에 finish·reset·zone 매핑 모델 추가), ZINC 스케줄러(I/O 우선, 관리 명령은 epoch 끝에 하나씩: write token·max hold·min concurrency), softfinish</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="zinc-2" aria-label="ConfZNS++ 수식과 시뮬레이션" data-n="13">
+  <div class="wrap">
+    <div class="split cmpsplit">
+      <div>
+        <p class="kicker"><b>02</b> / Paper 3/5 · ConfZNS++ — 수식 · 시뮬레이션</p>
+        <h2 class="hl" style="font-size:clamp(30px,3.2vw,54px)"><span class="ln" style="--i:0"><span>ConfZNS++ · ZINC</span></span><span class="ln" style="--i:1"><span class="red">수식과 시뮬레이션</span></span></h2>
+        <div class="plot math fx-up" style="--d:.35s">
+          <h4><b>06</b> 수학적 표현</h4>
+          <div class="eq fx-up" style="--d:0.50s"><span>ΔT<sub>i</sub> = (T<sub>int</sub> − T<sub>iso</sub>) / T<sub>iso</sub></span><em>식 2</em></div>
+          <div class="eq fx-up" style="--d:0.60s"><span>ΔL<sub>i</sub> = (L<sub>int</sub> − L<sub>iso</sub>) / L<sub>iso</sub></span><em>식 3</em></div>
+          <div class="eq fx-up" style="--d:0.70s"><span>M<sub>Inter</sub> = √( (1/n) Σ<sub>i</sub> (α ΔT<sub>i</sub>² + β ΔL<sub>i</sub>²) ),  α + β = 1</span><em>식 1</em></div>
+          <div class="eq fx-up" style="--d:0.80s"><span>τ<sub>reset</sub> = 블록 88 × 소거 3.5 ms / 병렬도 4 = 77 ms</span><em>모델</em></div>
+          <p class="note">T: IOPS, L: P95 지연, iso: 단독 실행, int: 간섭 실행, i: 동시성 수준</p>
+        </div>
+      </div>
+      <div class="journey">
+        <div class="fx-up" style="--d:0.45s"><div class="lab">07</div><div class="n">시뮬레이션 모델링</div><div class="t">ConfZNS++: 블록당 16 KiB 페이지 768개, zone 2 GiB, 4채널 병렬, 쓰기 700 µs·읽기 60 µs·소거 3.5 ms. 동기/비동기 reset, direct/lazy 매핑</div></div>
+        <div class="fx-up" style="--d:0.63s"><div class="lab">08</div><div class="n">시뮬레이션 수행</div><div class="t">실장비(ZN540)로 간섭 특성화 → ZINC(mq-deadline을 확장한 커널 모듈) vs mq-deadline → 에뮬레이터로 설계 공간 탐색</div></div>
+        <div class="fx-up" style="--d:0.81s"><div class="lab">09</div><div class="n red">시뮬레이션 결과</div><div class="t">reset 강도 50%에서 쓰기 처리량 −34.6%. ZINC는 간섭 지표 −56.9%(0.17 → 0.11), 처리량 +35.5%, P95 −16.4% (대신 reset 지연 증가). softfinish는 finish 간섭 −50.7%</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="zinc-3" aria-label="ConfZNS++ 재현 코드 1/2" data-n="14">
+  <div class="wrap">
+    <p class="kicker"><b>03</b> / Paper 3/5 · ConfZNS++ — 재현 코드 1/2</p>
+    <h2 class="hl codehl"><span class="ln" style="--i:0"><span>sim3_zinc.py <span class="red">1/2</span></span></span></h2>
+    <p class="lede fx-up" style="--d:.3s;max-width:none">채널 4개의 FIFO 장치, 폐루프 쓰기 스레드, reset 요청 이벤트까지입니다.</p>
+    <pre class="code fx-up" style="--d:.3s"><code><span class="cl" style="--i:0"><i> 1</i><em># ConfZNS++ 재현: 동기 reset(88 블록 소거)이 쓰기를 간섭 → mq-deadline vs ZINC, M_Inter(식 1~3)</em></span><span class="cl" style="--i:1"><i> 2</i>import heapq, random, json, sys, math</span><span class="cl" style="--i:2"><i> 3</i>CH, T_W, T_E, BLK = 4, 0.7, 3.5, 88           <em># 채널, 쓰기/소거 시간(ms), zone당 블록</em></span><span class="cl" style="--i:3"><i> 4</i>EPOCH, TOKENS, MAX_HOLD, MIN_CL = 5.0, 512, 40, 4  <em># ZINC: epoch(ms), write tokens, 최대 보류, 최소 동시성</em></span><span class="cl" style="--i:4"><i> 5</i></span><span class="cl" style="--i:5"><i> 6</i>def run(cl, intensity, sched, horizon=20_000, seed=1):</span><span class="cl" style="--i:6"><i> 7</i>    rnd = random.Random(seed)</span><span class="cl" style="--i:7"><i> 8</i>    free_at = [0.0] * CH                       <em># 채널별 FIFO: 다음 작업 시작 가능 시각</em></span><span class="cl" style="--i:8"><i> 9</i>    def serve(ch, now, dur):</span><span class="cl" style="--i:9"><i>10</i>        start = max(now, free_at[ch]); free_at[ch] = start + dur; return free_at[ch]</span><span class="cl" style="--i:10"><i>11</i>    ev, lat, rlat, resets = [], [], [], 0</span><span class="cl" style="--i:11"><i>12</i>    gap = math.inf if intensity == 0 else (BLK * T_E / CH) / intensity  <em># 목표 reset 간격</em></span><span class="cl" style="--i:12"><i>13</i>    for _ in range(cl): heapq.heappush(ev, (0.0, &quot;w&quot;, 0.0))</span><span class="cl" style="--i:13"><i>14</i>    heapq.heappush(ev, (0.0, &quot;r&quot;, 0.0))</span><span class="cl" style="--i:14"><i>15</i>    done_w, last_tok, held = 0, 0, 0</span><span class="cl" style="--i:15"><i>16</i>    while ev:</span><span class="cl" style="--i:16"><i>17</i>        t, kind, issued = heapq.heappop(ev)</span><span class="cl" style="--i:17"><i>18</i>        if t &gt; horizon: break</span><span class="cl" style="--i:18"><i>19</i>        if kind == &quot;w&quot;:                        <em># 쓰기 완료 → 즉시 다음 쓰기 (closed loop)</em></span><span class="cl" style="--i:19"><i>20</i>            if issued: lat.append(t - issued); done_w += 1</span><span class="cl" style="--i:20"><i>21</i>            heapq.heappush(ev, (serve(rnd.randrange(CH), t, T_W), &quot;w&quot;, t))</span></code></pre>
+  </div>
+</section>
+
+<section class="slide" id="zinc-4" aria-label="ConfZNS++ 재현 코드 2/2" data-n="15">
+  <div class="wrap">
+    <p class="kicker"><b>04</b> / Paper 3/5 · ConfZNS++ — 재현 코드 2/2</p>
+    <h2 class="hl codehl"><span class="ln" style="--i:0"><span>sim3_zinc.py <span class="red">2/2</span></span></span></h2>
+    <p class="lede fx-up" style="--d:.3s;max-width:none">ZINC는 write token이 모이기 전에는 reset을 epoch 단위로 보류합니다. 마지막에 M_Inter 식을 계산합니다.</p>
+    <pre class="code fx-up" style="--d:.3s"><code><span class="cl" style="--i:0"><i>22</i>        elif kind == &quot;r&quot;:                      <em># reset 요청 (항상 1개만 진행, issued = 요청 시각)</em></span><span class="cl" style="--i:1"><i>23</i>            if intensity == 0: continue</span><span class="cl" style="--i:2"><i>24</i>            if sched == &quot;zinc&quot; and cl &gt;= MIN_CL and done_w - last_tok &lt; TOKENS and held &lt; MAX_HOLD:</span><span class="cl" style="--i:3"><i>25</i>                held += 1; heapq.heappush(ev, (t + EPOCH, &quot;r&quot;, issued)); continue  <em># 다음 epoch까지 보류</em></span><span class="cl" style="--i:4"><i>26</i>            held, last_tok = 0, done_w</span><span class="cl" style="--i:5"><i>27</i>            end = max(serve(b % CH, t, T_E) for b in range(BLK))   <em># 88 블록 소거를 채널 FIFO에 투입</em></span><span class="cl" style="--i:6"><i>28</i>            resets += 1; rlat.append(end - issued)</span><span class="cl" style="--i:7"><i>29</i>            nxt = max(end, issued + gap); heapq.heappush(ev, (nxt, &quot;r&quot;, nxt))</span><span class="cl" style="--i:8"><i>30</i>    lat.sort()</span><span class="cl" style="--i:9"><i>31</i>    return {&quot;kiops&quot;: done_w / horizon, &quot;p95&quot;: lat[int(0.95 * len(lat))],</span><span class="cl" style="--i:10"><i>32</i>            &quot;duty&quot;: resets * BLK * T_E / CH / horizon,           <em># 내 논문 식 (2): δ = n_r·τ_r / T</em></span><span class="cl" style="--i:11"><i>33</i>            &quot;reset_ms&quot;: sum(rlat) / len(rlat) if rlat else 0}</span><span class="cl" style="--i:12"><i>34</i></span><span class="cl" style="--i:13"><i>35</i>def m_inter(iso, intf, a=0.5, b=0.5):          <em># 식 (1)~(3): 처리량·지연 상대변화의 가중 RMS</em></span><span class="cl" style="--i:14"><i>36</i>    s = [a * ((j[&quot;kiops&quot;] - i[&quot;kiops&quot;]) / i[&quot;kiops&quot;]) ** 2 + b * ((j[&quot;p95&quot;] - i[&quot;p95&quot;]) / i[&quot;p95&quot;]) ** 2</span><span class="cl" style="--i:15"><i>37</i>         for i, j in zip(iso, intf)]</span><span class="cl" style="--i:16"><i>38</i>    return math.sqrt(sum(s) / len(s))</span><span class="cl" style="--i:17"><i>39</i></span><span class="cl" style="--i:18"><i>40</i>if __name__ == &quot;__main__&quot;:</span><span class="cl" style="--i:19"><i>41</i>    CLS = [1, 2, 4, 8, 16]</span><span class="cl" style="--i:20"><i>42</i>    out = {&quot;cl&quot;: CLS}</span><span class="cl" style="--i:21"><i>43</i>    for sched in [&quot;mq-deadline&quot;, &quot;zinc&quot;]:</span><span class="cl" style="--i:22"><i>44</i>        iso = [run(c, 0, sched) for c in CLS]</span><span class="cl" style="--i:23"><i>45</i>        intf = [run(c, 0.5, sched) for c in CLS]</span><span class="cl" style="--i:24"><i>46</i>        out[sched] = {&quot;iso&quot;: iso, &quot;int50&quot;: intf, &quot;MInter&quot;: round(m_inter(iso, intf), 3)}</span><span class="cl" style="--i:25"><i>47</i>    print(json.dumps(out)); json.dump(out, open(sys.argv[1], &quot;w&quot;))</span></code></pre>
+  </div>
+</section>
+
+<section class="slide" id="zinc-5" aria-label="ConfZNS++와 XLO-ZNS 비교" data-n="16">
+  <div class="wrap">
+    <div class="split cmpsplit">
+      <div>
+        <p class="kicker"><b>05</b> / Paper 3/5 · ConfZNS++ — 재현 결과와 상대 비교</p>
+        <h2 class="hl" style="font-size:clamp(34px,3.8vw,64px)"><span class="ln" style="--i:0"><span>ConfZNS++ vs</span></span><span class="ln" style="--i:1"><span class="red">XLO-ZNS.</span></span></h2>
+        <div class="plot fx-up" style="--d:.35s"><h4>재현: 동시성(CL)별 쓰기 처리량 (KIOPS)</h4><div class="legend" style="margin:8px 0 4px"><span><i class="sw" style="background:#4A4A51"></i>단독</span><span><i class="sw" style="background:#7A7A82"></i>mq-deadline, reset 50%</span><span><i class="sw" style="background:#E8302F"></i>ZINC, reset 50%</span></div>
+<svg viewBox="0 0 670 330" role="img" aria-label="재현: 동시성(CL)별 쓰기 처리량 (KIOPS)"><line class="gridl" x1="54" x2="620" y1="280" y2="280"/><text class="tick" x="44" y="284" text-anchor="end">0</text><line class="gridl" x1="54" x2="620" y1="194" y2="194"/><text class="tick" x="44" y="198" text-anchor="end">2</text><line class="gridl" x1="54" x2="620" y1="108" y2="108"/><text class="tick" x="44" y="112" text-anchor="end">4</text><line class="gridl" x1="54" x2="620" y1="22" y2="22"/><text class="tick" x="44" y="26" text-anchor="end">6</text><text class="tick" x="110.6" y="304" text-anchor="middle">CL 1</text><text class="tick" x="223.8" y="304" text-anchor="middle">CL 2</text><text class="tick" x="337" y="304" text-anchor="middle">CL 4</text><text class="tick" x="450.2" y="304" text-anchor="middle">CL 8</text><text class="tick" x="563.4000000000001" y="304" text-anchor="middle">CL 16</text><path class="draw" d="M110.6 218.6 L223.8 172.7 L337.0 119.7 L450.2 79.8 L563.4 57.4" fill="none" stroke="#4A4A51" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pt" cx="110.6" cy="218.5745" r="5.5" fill="#4A4A51" style="--i:0"/><circle class="hit" cx="110.6" cy="218.5745" r="14" data-tip="단독 · CL 1 → 1.4"/><circle class="pt" cx="223.8" cy="172.73649999999998" r="5.5" fill="#4A4A51" style="--i:1"/><circle class="hit" cx="223.8" cy="172.73649999999998" r="14" data-tip="단독 · CL 2 → 2.5"/><circle class="pt" cx="337" cy="119.73255" r="5.5" fill="#4A4A51" style="--i:2"/><circle class="hit" cx="337" cy="119.73255" r="14" data-tip="단독 · CL 4 → 3.7"/><circle class="pt" cx="450.2" cy="79.8135" r="5.5" fill="#4A4A51" style="--i:3"/><circle class="hit" cx="450.2" cy="79.8135" r="14" data-tip="단독 · CL 8 → 4.7"/><circle class="pt" cx="563.4000000000001" cy="57.44275000000002" r="5.5" fill="#4A4A51" style="--i:4"/><circle class="hit" cx="563.4000000000001" cy="57.44275000000002" r="14" data-tip="단독 · CL 16 → 5.2"/><text class="lab-l" x="573.4000000000001" y="61.44275000000002">5.2</text><path class="draw" d="M110.6 249.2 L223.8 226.4 L337.0 199.9 L450.2 180.2 L563.4 169.3" fill="none" stroke="#7A7A82" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pt" cx="110.6" cy="249.2464" r="5.5" fill="#7A7A82" style="--i:5"/><circle class="hit" cx="110.6" cy="249.2464" r="14" data-tip="mq-deadline, reset 50% · CL 1 → 0.7"/><circle class="pt" cx="223.8" cy="226.36395" r="5.5" fill="#7A7A82" style="--i:6"/><circle class="hit" cx="223.8" cy="226.36395" r="14" data-tip="mq-deadline, reset 50% · CL 2 → 1.2"/><circle class="pt" cx="337" cy="199.9211" r="5.5" fill="#7A7A82" style="--i:7"/><circle class="hit" cx="337" cy="199.9211" r="14" data-tip="mq-deadline, reset 50% · CL 4 → 1.9"/><circle class="pt" cx="450.2" cy="180.16045" r="5.5" fill="#7A7A82" style="--i:8"/><circle class="hit" cx="450.2" cy="180.16045" r="14" data-tip="mq-deadline, reset 50% · CL 8 → 2.3"/><circle class="pt" cx="563.4000000000001" cy="169.3395" r="5.5" fill="#7A7A82" style="--i:9"/><circle class="hit" cx="563.4000000000001" cy="169.3395" r="14" data-tip="mq-deadline, reset 50% · CL 16 → 2.6"/><text class="lab-l" x="573.4000000000001" y="173.3395">2.6</text><path class="draw" d="M110.6 249.2 L223.8 226.4 L337.0 176.6 L450.2 161.1 L563.4 153.7" fill="none" stroke="#E8302F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="pt" cx="110.6" cy="249.2464" r="5.5" fill="#E8302F" style="--i:10"/><circle class="hit" cx="110.6" cy="249.2464" r="14" data-tip="ZINC, reset 50% · CL 1 → 0.7"/><circle class="pt" cx="223.8" cy="226.36395" r="5.5" fill="#E8302F" style="--i:11"/><circle class="hit" cx="223.8" cy="226.36395" r="14" data-tip="ZINC, reset 50% · CL 2 → 1.2"/><circle class="pt" cx="337" cy="176.5893" r="5.5" fill="#E8302F" style="--i:12"/><circle class="hit" cx="337" cy="176.5893" r="14" data-tip="ZINC, reset 50% · CL 4 → 2.4"/><circle class="pt" cx="450.2" cy="161.05125" r="5.5" fill="#E8302F" style="--i:13"/><circle class="hit" cx="450.2" cy="161.05125" r="14" data-tip="ZINC, reset 50% · CL 8 → 2.8"/><circle class="pt" cx="563.4000000000001" cy="153.72835" r="5.5" fill="#E8302F" style="--i:14"/><circle class="hit" cx="563.4000000000001" cy="153.72835" r="14" data-tip="ZINC, reset 50% · CL 16 → 2.9"/><text class="lab-l" x="573.4000000000001" y="157.72835">2.9</text></svg></div>
+      </div>
+      <div>
+        <table class="cmp fx-up" style="--d:.45s">
+          <thead><tr><th>항목</th><th>ConfZNS++</th><th class="red">XLO-ZNS (내 논문)</th></tr></thead>
+          <tbody>
+            <tr><th>결정 계층</th><td>디스패치 (언제 보낼지)</td><td>배치 (어느 zone에 쓸지)</td></tr>
+            <tr><th>reset 대응</th><td>강도 제한·보류 (ZINC)</td><td>reset-aware hold (재배치가 reset 뒤에 서지 않게)</td></tr>
+            <tr><th>꼬리 지연</th><td>P95 −16.4%</td><td>reset duty δ &gt; 1%면 배치로는 P99를 못 줄임</td></tr>
+            <tr><th>관계</th><td>XLO-ZNS 위에 얹을 스케줄러</td><td>ZINC 같은 계층을 필요로 함 (5.6절)</td></tr>
+          </tbody>
+        </table>
+        <div class="redcard fx-up" style="--d:.65s">
+          <div class="lab">Takeaway</div>
+          <p class="foot">재현: CL 8에서 ZINC가 reset duty δ를 50% → 40%로 낮춰 처리량 +19%, M<sub>Inter</sub> 0.372 → 0.325. 내 논문 식 (2) δ = n<sub>r</sub>·τ<sub>r</sub> / T와 같은 메커니즘</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="znsfq-1" aria-label="ZNSFQ 문제와 방법" data-n="17">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="kicker"><b>01</b> / Paper 4/5 · ZNSFQ — 문제 → 방법</p>
+        <h2 class="hl" style="font-size:clamp(40px,5vw,86px)"><span class="ln" style="--i:0"><span>ZNSFQ</span></span><span class="ln sub" style="--i:1"><span class="red">ZNS SSD를 위한 공정 큐잉 스케줄러</span></span></h2>
+        <p class="big-cap fx-up" style="--d:.4s">Liu, Feng, Chen et al. · ACM TACO 22(3), 2025</p>
+        <p class="lede fx-up" style="--d:.5s"><strong class="red">1–5</strong> 문제 정의 · 해결 목적 · 해결 범위 · 해결 수단 · 해결 방법</p>
+      </div>
+      <div class="items">
+        <div class="item fx-up" style="--d:0.35s"><div class="k">01</div><h3>문제 정의</h3><p>여러 응용이 ZNS SSD 하나를 공유할 때 기존 공정 큐잉(SFQ, MQFQ, D2FQ, IOCost)은 작업 특성을 몰라 비용을 잘못 추정해 포화 흐름을 과도하게 throttle한다</p></div>
+        <div class="item fx-up" style="--d:0.47s"><div class="k">02</div><h3>해결 목적</h3><p>공정성과 대역폭을 함께 높이고 CPU 사용률과 꼬리 지연은 낮추기</p></div>
+        <div class="item fx-up" style="--d:0.59s"><div class="k">03</div><h3>해결 범위</h3><p>호스트 측 Linux throttle 계층, 채널 단위 small-zone ZNS(zone 1개 = 채널 1개), 동시 흐름 2~4개</p></div>
+        <div class="item fx-up" style="--d:0.71s"><div class="k">04</div><h3>해결 수단</h3><p>가상시간(VT) 기반 공정 큐잉, 흐름별 단독 대역폭 예측, 채널별 미처리 요청 수 제어</p></div>
+        <div class="item fx-up me" style="--d:0.83s"><div class="k">05</div><h3>해결 방법</h3><p>① 작업 인지 공정 스케줄러(단독 대역폭으로 I/O 비용 산정, GVT로 throttle, H = 5%)  ② RDPA: 채널별 dispatch 병렬도 조절  ③ GAC: 블로킹 감소</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="znsfq-2" aria-label="ZNSFQ 수식과 시뮬레이션" data-n="18">
+  <div class="wrap">
+    <div class="split cmpsplit">
+      <div>
+        <p class="kicker"><b>02</b> / Paper 4/5 · ZNSFQ — 수식 · 시뮬레이션</p>
+        <h2 class="hl" style="font-size:clamp(30px,3.2vw,54px)"><span class="ln" style="--i:0"><span>ZNSFQ</span></span><span class="ln" style="--i:1"><span class="red">수식과 시뮬레이션</span></span></h2>
+        <div class="plot math fx-up" style="--d:.35s">
+          <h4><b>06</b> 수학적 표현</h4>
+          <div class="eq fx-up" style="--d:0.50s"><span>Slowdown<sub>i</sub> = BW<sub>alone,i</sub> / BW<sub>shared,i</sub></span><em>식 1</em></div>
+          <div class="eq fx-up" style="--d:0.60s"><span>Fairness = min<sub>i</sub> Slowdown<sub>i</sub> / max<sub>i</sub> Slowdown<sub>i</sub></span><em>식 2</em></div>
+          <div class="eq fx-up" style="--d:0.70s"><span>VT<sub>i</sub> / VT<sub>j</sub> = (Slowdown<sub>j</sub> / Slowdown<sub>i</sub>) · (BW<sub>alone,i</sub> C<sub>4k,i</sub>) / (BW<sub>alone,j</sub> C<sub>4k,j</sub>)</span><em>식 10</em></div>
+          <div class="eq fx-up" style="--d:0.80s"><span>BW<sub>alone,i</sub> · C<sub>4k,i</sub> = VTPS<sub>init</sub> · 4 KB</span><em>식 11</em></div>
+          <div class="eq fx-up" style="--d:0.90s"><span>GVT = (1/N) · (Period · VTPS)</span><em>식 12</em></div>
+          <p class="note">식 11로 비용을 정하면 VT가 같을 때 Slowdown도 같아진다 → 가상시간 공정 = 체감 공정</p>
+        </div>
+      </div>
+      <div class="journey">
+        <div class="fx-up" style="--d:0.45s"><div class="lab">07</div><div class="n">시뮬레이션 모델링</div><div class="t">ConfZNS(FEMU) 에뮬레이터: 16채널 × 칩 2개, zone 128 MB × 512개, 읽기 65 µs·프로그램 450 µs·소거 2 ms, zone append 지원 fio</div></div>
+        <div class="fx-up" style="--d:0.63s"><div class="lab">08</div><div class="n">시뮬레이션 수행</div><div class="t">합성 부하(FIO, 스레드 수 = 강도, iodepth 128) + 실제 트레이스(MSR, OLTP, Tencent), 2·4개 흐름, D2FQ·MQFQ·IOCost와 비교</div></div>
+        <div class="fx-up" style="--d:0.81s"><div class="lab">09</div><div class="n red">시뮬레이션 결과</div><div class="t">순차 접근에서 공정성 +38.13%, 대역폭 +49.24%. 랜덤 접근에서 CPU −70.22%. 실제 트레이스에서 공정성 +55.32%, 대역폭 +45.30%, 꼬리 지연 −87.27%</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="znsfq-3" aria-label="ZNSFQ 재현 코드 1/2" data-n="19">
+  <div class="wrap">
+    <p class="kicker"><b>03</b> / Paper 4/5 · ZNSFQ — 재현 코드 1/2</p>
+    <h2 class="hl codehl"><span class="ln" style="--i:0"><span>sim4_znsfq.py <span class="red">1/2</span></span></span></h2>
+    <p class="lede fx-up" style="--d:.3s;max-width:none">채널 16개, 순차 흐름은 스레드마다 채널 하나에 묶이고, GVT보다 앞선 흐름은 throttle합니다.</p>
+    <pre class="code fx-up" style="--d:.3s"><code><span class="cl" style="--i:0"><i> 1</i><em># ZNSFQ 재현: 두 흐름이 small-zone ZNS(채널당 zone 1개)를 공유 → 가상시간 공정큐잉, 식 (1)(2)(11)</em></span><span class="cl" style="--i:1"><i> 2</i>import heapq, random, json, sys</span><span class="cl" style="--i:2"><i> 3</i>CH, T_R, H = 16, 0.065, 0.05                 <em># 채널 수, 읽기 시간(ms), 공정 임계 H = 5%</em></span><span class="cl" style="--i:3"><i> 4</i></span><span class="cl" style="--i:4"><i> 5</i>def run(threads, sched=&quot;none&quot;, cost=None, horizon=2_000, seed=3):</span><span class="cl" style="--i:5"><i> 6</i>    &quot;&quot;&quot;threads[i]: 흐름 i의 스레드 수. 순차 흐름 → 스레드마다 zone 하나 = 채널 하나에 고정&quot;&quot;&quot;</span><span class="cl" style="--i:6"><i> 7</i>    rnd = random.Random(seed)</span><span class="cl" style="--i:7"><i> 8</i>    free_at = [0.0] * CH</span><span class="cl" style="--i:8"><i> 9</i>    chan = [[rnd.randrange(CH) for _ in range(n)] for n in threads]</span><span class="cl" style="--i:9"><i>10</i>    vt, served, ev, wait = [0.0] * len(threads), [0] * len(threads), [], []</span><span class="cl" style="--i:10"><i>11</i>    for f, n in enumerate(threads):</span><span class="cl" style="--i:11"><i>12</i>        for k in range(n): heapq.heappush(ev, (0.0, f, k))</span><span class="cl" style="--i:12"><i>13</i>    while ev:</span><span class="cl" style="--i:13"><i>14</i>        t, f, k = heapq.heappop(ev)</span><span class="cl" style="--i:14"><i>15</i>        if t &gt; horizon: break</span><span class="cl" style="--i:15"><i>16</i>        if sched != &quot;none&quot; and vt[f] &gt; min(vt) * (1 + H) + 1e-9:   <em># GVT 보다 앞선 흐름은 throttle</em></span><span class="cl" style="--i:16"><i>17</i>            wait.append((f, k)); continue</span><span class="cl" style="--i:17"><i>18</i>        c = chan[f][k]; start = max(t, free_at[c]); free_at[c] = start + T_R</span><span class="cl" style="--i:18"><i>19</i>        served[f] += 1; vt[f] += cost[f] if cost else 1.0          <em># 요청 1개 = 4 KiB 한 섹터</em></span><span class="cl" style="--i:19"><i>20</i>        heapq.heappush(ev, (free_at[c], f, k))</span><span class="cl" style="--i:20"><i>21</i>        for g, j in wait: heapq.heappush(ev, (t, g, j))             <em># 보류 요청 재검사</em></span><span class="cl" style="--i:21"><i>22</i>        wait.clear()</span><span class="cl" style="--i:22"><i>23</i>    return [s / horizon for s in served]                            <em># 흐름별 대역폭(요청/ms)</em></span><span class="cl" style="--i:23"><i>24</i></span></code></pre>
+  </div>
+</section>
+
+<section class="slide" id="znsfq-4" aria-label="ZNSFQ 재현 코드 2/2" data-n="20">
+  <div class="wrap">
+    <p class="kicker"><b>04</b> / Paper 4/5 · ZNSFQ — 재현 코드 2/2</p>
+    <h2 class="hl codehl"><span class="ln" style="--i:0"><span>sim4_znsfq.py <span class="red">2/2</span></span></span></h2>
+    <p class="lede fx-up" style="--d:.3s;max-width:none">단독 대역폭을 먼저 재고 식 1·2로 공정성을 계산합니다. RDPA와 GAC는 재현하지 않았습니다.</p>
+    <pre class="code fx-up" style="--d:.3s"><code><span class="cl" style="--i:0"><i>25</i>def fairness(threads, sched, cost=None):</span><span class="cl" style="--i:1"><i>26</i>    alone = [run([n] + [0] * (len(threads) - 1))[0] for n in threads]   <em># BW_alone_i</em></span><span class="cl" style="--i:2"><i>27</i>    shared = run(threads, sched, cost)</span><span class="cl" style="--i:3"><i>28</i>    slow = [a / s for a, s in zip(alone, shared)]                   <em># 식 (1) Slowdown_i</em></span><span class="cl" style="--i:4"><i>29</i>    return round(min(slow) / max(slow), 3), round(sum(shared), 2)  <em># 식 (2) Fairness, 총 대역폭</em></span><span class="cl" style="--i:5"><i>30</i></span><span class="cl" style="--i:6"><i>31</i>if __name__ == &quot;__main__&quot;:</span><span class="cl" style="--i:7"><i>32</i>    out = {}</span><span class="cl" style="--i:8"><i>33</i>    for t2 in [1, 2, 4, 8, 16]:</span><span class="cl" style="--i:9"><i>34</i>        th = [32, t2]                                               <em># Flow-1: 32 스레드, Flow-2: 가변</em></span><span class="cl" style="--i:10"><i>35</i>        alone = [run([n, 0])[0] for n in th]</span><span class="cl" style="--i:11"><i>36</i>        aware = [1 / a for a in alone]                              <em># 식 (11): C4k_i ∝ VTPS_init / BW_alone_i</em></span><span class="cl" style="--i:12"><i>37</i>        out[t2] = {&quot;none&quot;: fairness(th, &quot;none&quot;),</span><span class="cl" style="--i:13"><i>38</i>                   &quot;sector&quot;: fairness(th, &quot;vt&quot;),                    <em># IOCost 류: 섹터당 같은 비용</em></span><span class="cl" style="--i:14"><i>39</i>                   &quot;znsfq&quot;: fairness(th, &quot;vt&quot;, aware)}</span><span class="cl" style="--i:15"><i>40</i>    print(json.dumps(out)); json.dump(out, open(sys.argv[1], &quot;w&quot;))</span></code></pre>
+  </div>
+</section>
+
+<section class="slide" id="znsfq-5" aria-label="ZNSFQ와 XLO-ZNS 비교" data-n="21">
+  <div class="wrap">
+    <div class="split cmpsplit">
+      <div>
+        <p class="kicker"><b>05</b> / Paper 4/5 · ZNSFQ — 재현 결과와 상대 비교</p>
+        <h2 class="hl" style="font-size:clamp(34px,3.8vw,64px)"><span class="ln" style="--i:0"><span>ZNSFQ vs</span></span><span class="ln" style="--i:1"><span class="red">XLO-ZNS.</span></span></h2>
+        <div class="plot fx-up" style="--d:.35s"><h4>재현: Flow-2 스레드 수별 공정성 (1 = 완전 공정)</h4><div class="legend" style="margin:8px 0 4px"><span><i class="sw" style="background:#4A4A51"></i>제한 없음</span><span><i class="sw" style="background:#7A7A82"></i>섹터 비용 VT (IOCost 류)</span><span><i class="sw" style="background:#E8302F"></i>ZNSFQ 비용 (식 11)</span></div>
+<svg viewBox="0 0 670 330" role="img" aria-label="재현: Flow-2 스레드 수별 공정성 (1 = 완전 공정)"><line class="gridl" x1="54" x2="620" y1="280" y2="280"/><text class="tick" x="44" y="284" text-anchor="end">0.0</text><line class="gridl" x1="54" x2="620" y1="215.5" y2="215.5"/><text class="tick" x="44" y="219.5" text-anchor="end">0.3</text><line class="gridl" x1="54" x2="620" y1="151" y2="151"/><text class="tick" x="44" y="155" text-anchor="end">0.5</text><line class="gridl" x1="54" x2="620" y1="86.5" y2="86.5"/><text class="tick" x="44" y="90.5" text-anchor="end">0.8</text><line class="gridl" x1="54" x2="620" y1="22" y2="22"/><text class="tick" x="44" y="26" text-anchor="end">1.0</text><text class="tick" x="110.6" y="304" text-anchor="middle">1스레드</text><text class="tick" x="223.8" y="304" text-anchor="middle">2스레드</text><text class="tick" x="337" y="304" text-anchor="middle">4스레드</text><text class="tick" x="450.2" y="304" text-anchor="middle">8스레드</text><text class="tick" x="563.4000000000001" y="304" text-anchor="middle">16스레드</text><rect class="vbar" x="67.952" y="146.614" width="26.432000000000002" height="133.386" rx="2" fill="#4A4A51" style="--i:0" data-tip="제한 없음 · 1스레드 → 0.52"/><text class="vl" x="81.168" y="139.614" text-anchor="middle" style="--i:0">0.52</text><rect class="vbar" x="97.384" y="261.94" width="26.432000000000002" height="18.060000000000002" rx="2" fill="#7A7A82" style="--i:1" data-tip="섹터 비용 VT (IOCost 류) · 1스레드 → 0.07"/><text class="vl" x="110.6" y="254.94" text-anchor="middle" style="--i:1">0.07</text><rect class="vbar" x="126.816" y="34.384000000000015" width="26.432000000000002" height="245.61599999999999" rx="2" fill="#E8302F" style="--i:2" data-tip="ZNSFQ 비용 (식 11) · 1스레드 → 0.95"/><text class="vl" x="140.032" y="27.384000000000015" text-anchor="middle" style="--i:2">0.95</text><rect class="vbar" x="181.15200000000002" y="185.31400000000002" width="26.432000000000002" height="94.68599999999998" rx="2" fill="#4A4A51" style="--i:3" data-tip="제한 없음 · 2스레드 → 0.37"/><text class="vl" x="194.36800000000002" y="178.31400000000002" text-anchor="middle" style="--i:3">0.37</text><rect class="vbar" x="210.584" y="243.88" width="26.432000000000002" height="36.120000000000005" rx="2" fill="#7A7A82" style="--i:4" data-tip="섹터 비용 VT (IOCost 류) · 2스레드 → 0.14"/><text class="vl" x="223.8" y="236.88" text-anchor="middle" style="--i:4">0.14</text><rect class="vbar" x="240.01600000000002" y="34.384000000000015" width="26.432000000000002" height="245.61599999999999" rx="2" fill="#E8302F" style="--i:5" data-tip="ZNSFQ 비용 (식 11) · 2스레드 → 0.95"/><text class="vl" x="253.23200000000003" y="27.384000000000015" text-anchor="middle" style="--i:5">0.95</text><rect class="vbar" x="294.352" y="182.99200000000002" width="26.432000000000002" height="97.00799999999998" rx="2" fill="#4A4A51" style="--i:6" data-tip="제한 없음 · 4스레드 → 0.38"/><text class="vl" x="307.568" y="175.99200000000002" text-anchor="middle" style="--i:6">0.38</text><rect class="vbar" x="323.784" y="207.76" width="26.432000000000002" height="72.24000000000001" rx="2" fill="#7A7A82" style="--i:7" data-tip="섹터 비용 VT (IOCost 류) · 4스레드 → 0.28"/><text class="vl" x="337" y="200.76" text-anchor="middle" style="--i:7">0.28</text><rect class="vbar" x="353.216" y="34.384000000000015" width="26.432000000000002" height="245.61599999999999" rx="2" fill="#E8302F" style="--i:8" data-tip="ZNSFQ 비용 (식 11) · 4스레드 → 0.95"/><text class="vl" x="366.432" y="27.384000000000015" text-anchor="middle" style="--i:8">0.95</text><rect class="vbar" x="407.55199999999996" y="149.452" width="26.432000000000002" height="130.548" rx="2" fill="#4A4A51" style="--i:9" data-tip="제한 없음 · 8스레드 → 0.51"/><text class="vl" x="420.768" y="142.452" text-anchor="middle" style="--i:9">0.51</text><rect class="vbar" x="436.984" y="153.57999999999998" width="26.432000000000002" height="126.42000000000002" rx="2" fill="#7A7A82" style="--i:10" data-tip="섹터 비용 VT (IOCost 류) · 8스레드 → 0.49"/><text class="vl" x="450.2" y="146.57999999999998" text-anchor="middle" style="--i:10">0.49</text><rect class="vbar" x="466.41599999999994" y="34.384000000000015" width="26.432000000000002" height="245.61599999999999" rx="2" fill="#E8302F" style="--i:11" data-tip="ZNSFQ 비용 (식 11) · 8스레드 → 0.95"/><text class="vl" x="479.63199999999995" y="27.384000000000015" text-anchor="middle" style="--i:11">0.95</text><rect class="vbar" x="520.7520000000001" y="45.22" width="26.432000000000002" height="234.78" rx="2" fill="#4A4A51" style="--i:12" data-tip="제한 없음 · 16스레드 → 0.91"/><text class="vl" x="533.9680000000001" y="38.22" text-anchor="middle" style="--i:12">0.91</text><rect class="vbar" x="550.1840000000001" y="117.46000000000001" width="26.432000000000002" height="162.54" rx="2" fill="#7A7A82" style="--i:13" data-tip="섹터 비용 VT (IOCost 류) · 16스레드 → 0.63"/><text class="vl" x="563.4000000000001" y="110.46000000000001" text-anchor="middle" style="--i:13">0.63</text><rect class="vbar" x="579.6160000000001" y="34.384000000000015" width="26.432000000000002" height="245.61599999999999" rx="2" fill="#E8302F" style="--i:14" data-tip="ZNSFQ 비용 (식 11) · 16스레드 → 0.95"/><text class="vl" x="592.8320000000001" y="27.384000000000015" text-anchor="middle" style="--i:14">0.95</text></svg></div>
+      </div>
+      <div>
+        <table class="cmp fx-up" style="--d:.45s">
+          <thead><tr><th>항목</th><th>ZNSFQ</th><th class="red">XLO-ZNS (내 논문)</th></tr></thead>
+          <tbody>
+            <tr><th>테넌트 간 문제</th><td>서비스 시간을 공정하게 나누기</td><td>키 도메인이 zone을 공유하는 문제</td></tr>
+            <tr><th>결정</th><td>언제·얼마나 dispatch할지</td><td>어느 open zone에 쓸지</td></tr>
+            <tr><th>격리 단위</th><td>채널</td><td>zone (키 도메인)</td></tr>
+            <tr><th>관계</th><td>XLO-ZNS 위에 쌓을 수 있음</td><td>Figure 1의 아래 계층</td></tr>
+          </tbody>
+        </table>
+        <div class="redcard fx-up" style="--d:.65s">
+          <div class="lab">Takeaway</div>
+          <p class="foot">재현: Flow-2가 1스레드일 때 섹터 비용은 공정성 0.07·대역폭 31.54로 과도 throttle, 식 11 비용은 0.952·171.81. 공정 스케줄러는 시간만 나눌 뿐 섞인 zone은 그대로 → 퇴출 시 8.16 B/B 재배치는 배치 계층에서만 사라진다</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="dnefs-1" aria-label="DNEFS 문제와 방법" data-n="22">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="kicker"><b>01</b> / Paper 5/5 · DNEFS — 문제 → 방법</p>
+        <h2 class="hl" style="font-size:clamp(40px,5vw,86px)"><span class="ln" style="--i:0"><span>DNEFS</span></span><span class="ln sub" style="--i:1"><span class="red">데이터 노드 암호화로 플래시 안전 삭제</span></span></h2>
+        <p class="big-cap fx-up" style="--d:.4s">Reardon, Capkun, Basin · USENIX Security '12</p>
+        <p class="lede fx-up" style="--d:.5s"><strong class="red">1–5</strong> 문제 정의 · 해결 목적 · 해결 범위 · 해결 수단 · 해결 방법</p>
+      </div>
+      <div class="items">
+        <div class="item fx-up" style="--d:0.35s"><div class="k">01</div><h3>문제 정의</h3><p>플래시는 덮어쓰기가 안 되고 지우기 단위(erase block)가 커서 삭제한 데이터가 무기한 남는다. 블록마다 바로 지우면 시간과 마모 비용이 크다</p></div>
+        <div class="item fx-up" style="--d:0.47s"><div class="k">02</div><h3>해결 목적</h3><p>삭제 지연에 상한이 있는 '보장된 안전 삭제'를 세밀하고 효율적이며 단순하게</p></div>
+        <div class="item fx-up" style="--d:0.59s"><div class="k">03</div><h3>해결 범위</h3><p>원시 플래시 파일시스템(UBIFS), Android Nexus One, peek-a-boo 공격자(삭제 전후 저장장치를 모두 획득)</p></div>
+        <div class="item fx-up" style="--d:0.71s"><div class="k">04</div><h3>해결 수단</h3><p>데이터 노드 단위의 즉석 암·복호화와 키 저장 영역(KSA) 관리</p></div>
+        <div class="item fx-up me" style="--d:0.83s"><div class="k">05</div><h3>해결 방법</h3><p>노드마다 새 무작위 키 → 삭제 = 키를 '삭제됨'으로 표시 → purge 주기마다 삭제 키가 든 KSA LEB만 새 키로 다시 써서 옛 블록 소거. 데이터 블록은 건드리지 않음 (UBIFSec)</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="dnefs-2" aria-label="DNEFS 수식과 시뮬레이션" data-n="23">
+  <div class="wrap">
+    <div class="split cmpsplit">
+      <div>
+        <p class="kicker"><b>02</b> / Paper 5/5 · DNEFS — 수식 · 시뮬레이션</p>
+        <h2 class="hl" style="font-size:clamp(30px,3.2vw,54px)"><span class="ln" style="--i:0"><span>DNEFS</span></span><span class="ln" style="--i:1"><span class="red">수식과 시뮬레이션</span></span></h2>
+        <div class="plot math fx-up" style="--d:.35s">
+          <h4><b>06</b> 수학적 표현</h4>
+          <div class="eq fx-up" style="--d:0.50s"><span>KSA [EB/GiB] = (2<sup>30</sup> / (d · 2 KiB)) × 16 B / 128 KiB</span><em>d=1 → 64</em></div>
+          <div class="eq fx-up" style="--d:0.60s"><span>KSA 갱신율 [회/h] = purge 빈도 × purge당 갱신 LEB 수</span><em>표 2</em></div>
+          <div class="eq fx-up" style="--d:0.70s"><span>삭제 지연 ≤ purge 주기 P</span><em>보장</em></div>
+          <div class="eq fx-up" style="--d:0.80s"><span>H = ½ Σ<sub>i</sub> | e<sub>i</sub>/E − 1/n |</span><em>Hoover</em></div>
+          <p class="note">번호 붙은 식이 없어 논문이 정의한 양을 식으로 옮김. d: 데이터 노드 크기(페이지), e<sub>i</sub>: 블록 i의 소거 횟수</p>
+        </div>
+      </div>
+      <div class="journey">
+        <div class="fx-up" style="--d:0.45s"><div class="lab">07</div><div class="n">시뮬레이션 모델링</div><div class="t">Nexus One 사양(데이터 파티션 1,571 EB, 수명 10<sup>4</sup>회)의 이산사건 시뮬레이터 + 실제 Android 쓰기 패턴</div></div>
+        <div class="fx-up" style="--d:0.63s"><div class="lab">08</div><div class="n">시뮬레이션 수행</div><div class="t">purge 주기 1·5·15·30·60분, 4회 반복 95% 신뢰구간. 실기기에서 처리량·전력·연산 시간 측정</div></div>
+        <div class="fx-up" style="--d:0.81s"><div class="lab">09</div><div class="n red">시뮬레이션 결과</div><div class="t">시간당 소거 21.3(UBIFS) → 26.4(60분)~158.6(1분). KSA 갱신 6.8~61.4회/h, 수명 841 → 113년, 마모 불균등 16.6 → 20.0%. LEB 1개 purge 21.2 ms</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="dnefs-3" aria-label="DNEFS 재현 코드 1/2" data-n="24">
+  <div class="wrap">
+    <p class="kicker"><b>03</b> / Paper 5/5 · DNEFS — 재현 코드 1/2</p>
+    <h2 class="hl codehl"><span class="ln" style="--i:0"><span>sim5_dnefs.py <span class="red">1/2</span></span></span></h2>
+    <p class="lede fx-up" style="--d:.3s;max-width:none">KSA 상태 배열을 만들고, 매분 새 데이터 노드에 KSA 순서대로 새 키를 할당하는 부분까지입니다.</p>
+    <pre class="code fx-up" style="--d:.3s"><code><span class="cl" style="--i:0"><i> 1</i><em># DNEFS 재현: 데이터 노드마다 키 1개(KSA), 주기 P마다 삭제된 키가 든 KSA LEB만 purge(=소거 1회)</em></span><span class="cl" style="--i:1"><i> 2</i>import numpy as np, json, sys</span><span class="cl" style="--i:2"><i> 3</i>LEBS, KPL = 128, 1024                  <em># KSA LEB 수, LEB당 키 수</em></span><span class="cl" style="--i:3"><i> 4</i>RATE, SHORT, MEAN_MIN = 200, 0.8, 3.0  <em># 분당 새 데이터 노드, 단명 비율, 단명 노드 평균 수명(분)</em></span><span class="cl" style="--i:4"><i> 5</i></span><span class="cl" style="--i:5"><i> 6</i>def run(period, hours=24, seed=7):</span><span class="cl" style="--i:6"><i> 7</i>    rng = np.random.default_rng(seed)</span><span class="cl" style="--i:7"><i> 8</i>    state = np.zeros(LEBS * KPL, np.int8)          <em># 0 미사용 / 1 사용 중 / 2 삭제됨(아직 복구 가능)</em></span><span class="cl" style="--i:8"><i> 9</i>    die = {}                                       <em># 분 → 그 시각에 지워질 키 목록</em></span><span class="cl" style="--i:9"><i>10</i>    ptr, purges, purged_lebs, deleted_keys = 0, 0, 0, 0</span><span class="cl" style="--i:10"><i>11</i>    latency = []                                   <em># 삭제 → 실제 파기까지 걸린 시간(분)</em></span><span class="cl" style="--i:11"><i>12</i>    pending = []                                   <em># (삭제 시각, 키)</em></span><span class="cl" style="--i:12"><i>13</i>    for m in range(hours * 60):</span><span class="cl" style="--i:13"><i>14</i>        free = np.flatnonzero(np.roll(state == 0, -ptr))[:RATE]</span><span class="cl" style="--i:14"><i>15</i>        keys = (free + ptr) % state.size; ptr = (keys[-1] + 1) % state.size</span><span class="cl" style="--i:15"><i>16</i>        state[keys] = 1                            <em># 새 노드에 새 키 할당 (KSA 순서대로)</em></span></code></pre>
+  </div>
+</section>
+
+<section class="slide" id="dnefs-4" aria-label="DNEFS 재현 코드 2/2" data-n="25">
+  <div class="wrap">
+    <p class="kicker"><b>04</b> / Paper 5/5 · DNEFS — 재현 코드 2/2</p>
+    <h2 class="hl codehl"><span class="ln" style="--i:0"><span>sim5_dnefs.py <span class="red">2/2</span></span></span></h2>
+    <p class="lede fx-up" style="--d:.3s;max-width:none">단명 노드의 삭제를 예약하고, purge 주기마다 삭제 키가 든 LEB만 다시 써서 시간당 갱신 횟수와 삭제 지연 상한을 셉니다.</p>
+    <pre class="code fx-up" style="--d:.3s"><code><span class="cl" style="--i:0"><i>17</i>        short = keys[rng.random(RATE) &lt; SHORT]</span><span class="cl" style="--i:1"><i>18</i>        for k, d in zip(short, rng.exponential(MEAN_MIN, len(short))):</span><span class="cl" style="--i:2"><i>19</i>            die.setdefault(m + 1 + int(d), []).append(k)</span><span class="cl" style="--i:3"><i>20</i>        for k in die.pop(m, []):</span><span class="cl" style="--i:4"><i>21</i>            state[k] = 2; pending.append((m, k))   <em># 파일 삭제 = 키를 '삭제됨'으로 표시</em></span><span class="cl" style="--i:5"><i>22</i>        if (m + 1) % period == 0:                  <em># purge: 삭제 키 있는 LEB만 새 키로 다시 씀</em></span><span class="cl" style="--i:6"><i>23</i>            hit = (state.reshape(LEBS, KPL) == 2).any(axis=1)</span><span class="cl" style="--i:7"><i>24</i>            deleted_keys += int((state == 2).sum()); purged_lebs += int(hit.sum())</span><span class="cl" style="--i:8"><i>25</i>            state[state == 2] = 0; purges += 1</span><span class="cl" style="--i:9"><i>26</i>            latency += [m + 1 - t for t, _ in pending]; pending.clear()</span><span class="cl" style="--i:10"><i>27</i>    return {&quot;updates_per_h&quot;: purged_lebs / hours,</span><span class="cl" style="--i:11"><i>28</i>            &quot;keys_per_leb&quot;: deleted_keys / max(purged_lebs, 1),</span><span class="cl" style="--i:12"><i>29</i>            &quot;max_latency_min&quot;: max(latency)}</span><span class="cl" style="--i:13"><i>30</i></span><span class="cl" style="--i:14"><i>31</i>if __name__ == &quot;__main__&quot;:</span><span class="cl" style="--i:15"><i>32</i>    out = {p: run(p) for p in [1, 5, 15, 30, 60]}</span><span class="cl" style="--i:16"><i>33</i>    print(json.dumps(out)); json.dump(out, open(sys.argv[1], &quot;w&quot;))</span></code></pre>
+  </div>
+</section>
+
+<section class="slide" id="dnefs-5" aria-label="DNEFS와 XLO-ZNS 비교" data-n="26">
+  <div class="wrap">
+    <div class="split cmpsplit">
+      <div>
+        <p class="kicker"><b>05</b> / Paper 5/5 · DNEFS — 재현 결과와 상대 비교</p>
+        <h2 class="hl" style="font-size:clamp(34px,3.8vw,64px)"><span class="ln" style="--i:0"><span>DNEFS vs</span></span><span class="ln" style="--i:1"><span class="red">XLO-ZNS.</span></span></h2>
+        <div class="plot fx-up" style="--d:.35s"><h4>재현: purge 주기별 KSA 갱신 횟수 (회/h)</h4>
+<svg viewBox="0 0 670 330" role="img" aria-label="재현: purge 주기별 KSA 갱신 횟수 (회/h)"><line class="gridl" x1="54" x2="620" y1="280" y2="280"/><text class="tick" x="44" y="284" text-anchor="end">0</text><line class="gridl" x1="54" x2="620" y1="194" y2="194"/><text class="tick" x="44" y="198" text-anchor="end">100</text><line class="gridl" x1="54" x2="620" y1="108" y2="108"/><text class="tick" x="44" y="112" text-anchor="end">200</text><line class="gridl" x1="54" x2="620" y1="22" y2="22"/><text class="tick" x="44" y="26" text-anchor="end">300</text><text class="tick" x="110.6" y="304" text-anchor="middle">1분</text><text class="tick" x="223.8" y="304" text-anchor="middle">5분</text><text class="tick" x="337" y="304" text-anchor="middle">15분</text><text class="tick" x="450.2" y="304" text-anchor="middle">30분</text><text class="tick" x="563.4000000000001" y="304" text-anchor="middle">60분</text><rect class="vbar" x="89.1" y="37.30799999999999" width="43" height="242.692" rx="2" fill="#E8302F" style="--i:0" data-tip="KSA 갱신/h · 1분 → 282"/><text class="vl" x="110.6" y="30.307999999999993" text-anchor="middle" style="--i:0">282</text><rect class="vbar" x="202.3" y="214.20999999999998" width="43" height="65.79000000000002" rx="2" fill="#E8302F" style="--i:1" data-tip="KSA 갱신/h · 5분 → 77"/><text class="vl" x="223.8" y="207.20999999999998" text-anchor="middle" style="--i:1">77</text><rect class="vbar" x="315.5" y="249.642" width="43" height="30.358000000000004" rx="2" fill="#E8302F" style="--i:2" data-tip="KSA 갱신/h · 15분 → 35"/><text class="vl" x="337" y="242.642" text-anchor="middle" style="--i:2">35</text><rect class="vbar" x="428.7" y="258.758" width="43" height="21.24200000000002" rx="2" fill="#E8302F" style="--i:3" data-tip="KSA 갱신/h · 30분 → 25"/><text class="vl" x="450.2" y="251.75799999999998" text-anchor="middle" style="--i:3">25</text><rect class="vbar" x="541.9000000000001" y="263.488" width="43" height="16.512" rx="2" fill="#E8302F" style="--i:4" data-tip="KSA 갱신/h · 60분 → 19"/><text class="vl" x="563.4000000000001" y="256.488" text-anchor="middle" style="--i:4">19</text></svg></div>
+      </div>
+      <div>
+        <table class="cmp fx-up" style="--d:.45s">
+          <thead><tr><th>항목</th><th>DNEFS</th><th class="red">XLO-ZNS (내 논문)</th></tr></thead>
+          <tbody>
+            <tr><th>삭제 수단</th><td>키 파기 (노드별 키)</td><td>키 파기 (테넌트별 키)</td></tr>
+            <tr><th>물리 회수</th><td>KSA LEB만 소거</td><td>zone reset (다른 테넌트가 섞이면 재배치)</td></tr>
+            <tr><th>단위의 비용</th><td>노드 d가 크면 복사 비용 증가 (표 5)</td><td>섞인 zone: 퇴출 1 B당 8.16 B 재배치</td></tr>
+            <tr><th>지연 상한</th><td>purge 주기 P</td><td>마지막 zone reset까지 0.09 s (섞이면 7.50 s)</td></tr>
+          </tbody>
+        </table>
+        <div class="redcard fx-up" style="--d:.65s">
+          <div class="lab">Takeaway</div>
+          <p class="foot">재현: 주기를 60분 → 1분으로 줄이면 KSA 갱신 19 → 282회/h, LEB당 삭제 키 498 → 34개. 두 논문 모두 &quot;키를 지워도 공간은 단위째 지워야 회수된다&quot; → DNEFS는 키 단위를 잘게, XLO-ZNS는 zone을 테넌트별로 순수하게</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="tip" role="tooltip"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+/* 벤치마크 페이지 스크립트에서 이 덱에 쓰는 부분만 옮김: 모션 토글, 존 막대, 카운터, 섹션 재생, 넘김, 툴팁, 커서 화살표 */
+(() => {
+  const sysReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let forced = location.hash === '#motion';
+  try { if (localStorage.getItem('xlo-motion') === 'on') forced = true; } catch (e) {}
+  const reduce = sysReduce && !forced;
+  document.documentElement.classList.toggle('calm', reduce);
+  const mo = document.getElementById('mo');
+  if (sysReduce) {
+    mo.hidden = false;
+    mo.textContent = forced ? '모션 끄기' : '모션 켜기';
+    mo.addEventListener('click', () => {
+      try { localStorage.setItem('xlo-motion', forced ? 'off' : 'on'); } catch (e) {}
+      history.replaceState(null, '', location.pathname + location.search + (forced ? '' : '#motion'));
+      location.reload();
+    });
+  }
+  const slides = [...document.querySelectorAll('.slide')];
+  const navLinks = [...document.querySelectorAll('.links a')];
+  const count = document.getElementById('count');
+  const prog = document.getElementById('prog');
+
+  /* ---- hero zone columns ---- */
+  const fills = [92,78,100,64,88,100,71,95,58,83,100,69,90,76];
+  const tone = ['var(--red)','#EEEDEB','#8C8B93','var(--red)','#4A4A51','#EEEDEB','var(--red)','#8C8B93','#EEEDEB','var(--red)','#4A4A51','#8C8B93','var(--red)','#EEEDEB'];
+  const zc = document.getElementById('zcols');
+  fills.forEach((f, i) => {
+    const c = document.createElement('div'); c.className = 'zcol';
+    const fill = document.createElement('i'); fill.style.height = f + '%'; fill.style.background = tone[i]; fill.style.setProperty('--i', i);
+    c.appendChild(fill); zc.appendChild(c);
+  });
+
+  /* ---- line charts: dash length for the draw animation ---- */
+  document.querySelectorAll('path.draw').forEach(p => p.style.setProperty('--len', p.getTotalLength()));
+
+  /* ---- counters: final value is the resting text ---- */
+  const runCounters = root => {
+    if (reduce) return;
+    root.querySelectorAll('.cnt').forEach(n => {
+      const to = +n.dataset.to, dec = +(n.dataset.dec || 0), t0 = performance.now(), dur = 1300, delay = 450;
+      const fmt = v => v.toFixed(dec);
+      n.textContent = fmt(0);
+      const tick = now => {
+        const t = Math.min(1, Math.max(0, (now - t0 - delay) / dur));
+        const e = 1 - Math.pow(1 - t, 3);
+        n.textContent = fmt(to * e);
+        if (t < 1) requestAnimationFrame(tick); else n.textContent = fmt(to);
+      };
+      requestAnimationFrame(tick);
+    });
+  };
+
+  /* ---- replay a section's entrance each time it is reached ---- */
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      const s = e.target;
+      if (e.isIntersecting) { if (!s.classList.contains('play')) { s.classList.add('play'); runCounters(s); } }
+      else s.classList.remove('play');
+    }), { threshold: 0 });
+    slides.forEach(s => io.observe(s));
+  }
+
+  /* ---- current slide: counter, progress, nav (paper link stays lit on all five of its slides) ---- */
+  let cur = 0;
+  const update = () => {
+    const mid = innerHeight * 0.45;
+    let best = 0, bd = Infinity;
+    slides.forEach((s, i) => { const r = s.getBoundingClientRect(); const d = (r.top <= mid && r.bottom >= mid) ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid)); if (d < bd) { bd = d; best = i; } });
+    cur = best;
+    count.innerHTML = `<b>${String(cur + 1).padStart(2, '0')}</b> / ${String(slides.length).padStart(2, '0')}`;
+    prog.style.width = ((cur + 1) / slides.length * 100) + '%';
+    const key = slides[cur].id.split('-')[0];
+    navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href').slice(1).split('-')[0] === key));
+  };
+  addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+  addEventListener('resize', update);
+  update();
+
+  const go = i => { i = Math.max(0, Math.min(slides.length - 1, i)); slides[i].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); };
+  addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    const k = e.key;
+    if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(k)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); go(cur - 1); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(slides.length - 1); }
+  });
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
+    e.preventDefault(); go(slides.indexOf(t));
+  }));
+  document.getElementById('fs').addEventListener('click', () => {
+    const d = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    else d.requestFullscreen?.().catch(() => {});
+  });
+
+  /* ---- tooltip ---- */
+  const tip = document.getElementById('tip');
+  let tipFor = null;
+  addEventListener('pointermove', e => {
+    const t = e.target.closest?.('[data-tip]');
+    if (t !== tipFor) { tipFor = t; if (t) { tip.textContent = t.dataset.tip; tip.classList.add('on'); } else tip.classList.remove('on'); }
+    if (t) {
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      let x = e.clientX + 16, y = e.clientY + 18;
+      if (x + w > innerWidth - 12) x = e.clientX - w - 16;
+      if (y + h > innerHeight - 12) y = e.clientY - h - 14;
+      tip.style.left = x + 'px'; tip.style.top = y + 'px';
+    }
+  }, { passive: true });
+
+  /* ---- cursor arrows: a trail at the pointer and a few drifting strays ---- */
+  if (reduce || !matchMedia('(pointer: fine)').matches) return;
+  const cv = document.getElementById('fx'), ctx = cv.getContext('2d');
+  let W, H, dpr;
+  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); addEventListener('resize', size);
+  const parts = [];
+  const strays = Array.from({ length: 9 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, r: Math.random() * 6.28, s: 7 + Math.random() * 4, a: .22 + Math.random() * .2, red: Math.random() < .25 }));
+  let lastSpawn = 0;
+  addEventListener('pointermove', e => {
+    const now = performance.now();
+    if (now - lastSpawn < 34) return; lastSpawn = now;
+    parts.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - .5) * 1.4, vy: (Math.random() - .5) * 1.4 - .3, r: -0.5 + (Math.random() - .5) * 1.2, vr: (Math.random() - .5) * .05, s: 6 + Math.random() * 5, life: 1, red: Math.random() < .35 });
+    if (parts.length > 60) parts.shift();
+  }, { passive: true });
+  const arrow = (x, y, r, s, col, a) => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(r); ctx.globalAlpha = a; ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(s * .95, s * .35); ctx.lineTo(s * .4, s * .45); ctx.lineTo(s * .3, s * 1.05); ctx.closePath(); ctx.fill(); ctx.restore();
+  };
+  const loop = () => {
+    ctx.clearRect(0, 0, W, H);
+    strays.forEach(p => { p.x += p.vx; p.y += p.vy; if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20; if (p.y < -20) p.y = H + 20; if (p.y > H + 20) p.y = -20; arrow(p.x, p.y, p.r, p.s, p.red ? '#E8302F' : '#C9C8CE', p.a); });
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy *= .97; p.r += p.vr; p.life -= .018;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      arrow(p.x, p.y, p.r, p.s, p.red ? '#E8302F' : '#EEEDEB', p.life * .75);
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>
