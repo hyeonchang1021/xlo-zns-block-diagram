@@ -1,32 +1,32 @@
-# LLM command prompt for Paper Video Generation — XLO-ZNS 맞춤판
-- Title : LLM command prompt for Paper Video Generation (XLO-ZNS 맞춤판)
+# LLM command prompt for Paper Video Generation — KD-ZNS 맞춤판
+- Title : LLM command prompt for Paper Video Generation (KD-ZNS 맞춤판)
 - Author : Lucas.Cheolmin Han
 - Collaborator : WJ.ZEN
 - Student : 이현창 (Hyeonchang Lee)
 - Date Create : 20261203
 - Date Fixed : 20261205
-- 질문 ID : 20261205claudeXLOZNSQ01 (이 파일 생성) → 영상 생성 요청 시 다음 번호 사용
+- 질문 ID : 20261205claudeKDZNSQ01 (이 파일 생성) → 영상 생성 요청 시 다음 번호 사용
 - Status : Continue
 ---
 
 
-# 논문 소개 영상 생성 LLM Command Prompt (표준 플랫폼 완성판) — XLO-ZNS
+# 논문 소개 영상 생성 LLM Command Prompt (표준 플랫폼 완성판) — KD-ZNS
 ## 학부 연구 홍보용 – 연속 Q&A 목적 반영
 
 ## 목적
-XLO-ZNS 논문·발표자료(02-01 맞춤판)·기술 카탈로그(03-01 맞춤판)를 입력으로, **표준 플랫폼에 바로 업로드 가능한** 홍보 영상 2종을 기획·생성한다.
+KD-ZNS 논문·발표자료(02-01 맞춤판)·기술 카탈로그(03-01 맞춤판)를 입력으로, **표준 플랫폼에 바로 업로드 가능한** 홍보 영상 2종을 기획·생성한다.
 - 15초 임팩트 숏폼 (9:16, 릴스·숏츠·틱톡)
 - 75초 나레이션 설명 영상 (16:9, 유튜브·웹페이지·전시 사이트)
 
 핵심 메시지:
 **"테넌트 하나를 지우는 데 남의 데이터 8배를 옮기던 일을, 배치 규칙 하나로 0으로 만들었다."** — 학생이 암호화 ZNS 쓰기 경로를 시스템적으로 나누어 배치 계층을 개입 지점으로 정의했고, 효과가 없는 곳(꼬리 지연, 키 재적재)도 정직하게 측정했으며, 지금은 보드 검증으로 가는 성장 과정에 있다는 점.
 
-## 입력 정보 확인 결과 (필수 확인 항목 — XLO-ZNS 기준)
+## 입력 정보 확인 결과 (필수 확인 항목 — KD-ZNS 기준)
 | # | 항목 | 상태 | 값 |
 |---|---|---|---|
 | 1 | 핵심 수치 | ✅ 충분 | 키 도메인 경계 112배↓ / 순수 구역 98.6% / 퇴역 시 재배치 8.16 → 0 B/B, 7.50 → 0.09 s / 1클록·480,000 결정 |
-| 2 | 시스템 다이어그램 요소 | ✅ 확정 | Tenants → Dispatch → **Placement (XLO-ZNS)** → AES-XTS engine → ZNS SSD, 아래 Reclaim (원고 그림 1) |
-| 3 | 차별점 한 문장 | ✅ 확정 | "기존 ZNS 스케줄러는 *언제* 보낼지를 정하고, XLO-ZNS는 *어떤 키 도메인이 한 구역에 함께 사는지*를 정한다." |
+| 2 | 시스템 다이어그램 요소 | ✅ 확정 | Tenants → Dispatch → **Placement (KD-ZNS)** → AES-XTS engine → ZNS SSD, 아래 Reclaim (원고 그림 1) |
+| 3 | 차별점 한 문장 | ✅ 확정 | "기존 ZNS 스케줄러는 *언제* 보낼지를 정하고, KD-ZNS는 *어떤 키 도메인이 한 구역에 함께 사는지*를 정한다." |
 | 4 | 학생 주도성·성장 관점 | ✅ 확정 | 문제 정의·개입 지점은 원고에 명확. 성장 포인트 제안: ① Zynq 보드에서 PL AES-XTS 키 컨텍스트 적재 시간 실측 ② 트레이스 기반 테넌트 입퇴장 워크로드 — 학생 확정(20261205) |
 | 5 | 영상 목적 | ✅ 둘 다 | 15초 숏폼 + 75초 설명 영상 |
 
@@ -39,7 +39,7 @@ XLO-ZNS 논문·발표자료(02-01 맞춤판)·기술 카탈로그(03-01 맞춤�
 입력 정보가 확정되면 아래 장면별 스크립트와 Visual Prompt를 최종본으로 고정한다.
 
 ## 입력
-- XLO-ZNS 논문 (원고 `XLO-ZNS_이현창.pdf` 또는 IEEE 변환본)
+- KD-ZNS 논문 (원고 `XLO-ZNS_이현창.pdf`(옛 이름 XLO-ZNS 시절 파일) 또는 IEEE 변환본)
 - 발표자료 핵심: 슬라이드 3(시스템 블록도), 4(섞임 vs 순수), 7(퇴역 결과), 8(1클록 RTL)
 - 기술 카드 비주얼: 고정 8색 키 도메인 팔레트, "구역 = 세로 막대, 데이터 = 색 블록"
 - 학생 정보: 이현창 / 학번 230681 / 전자통신공학과 / 기초마이크로프로세서 / 2026년 2학기 / 지도교수 한철민
@@ -60,7 +60,7 @@ XLO-ZNS 논문·발표자료(02-01 맞춤판)·기술 카탈로그(03-01 맞춤�
 - Clean academic-tech aesthetic / university blue + light gray + white
 - Minimal, high clarity, ample negative space
 - Modern flat / light isometric / clean diagram style
-- **XLO-ZNS 시각 언어**: 구역 = 세로 막대, 데이터 = 작은 색 블록, 키 도메인 = 고정 8색(발표자료·카탈로그와 동일 HEX)
+- **KD-ZNS 시각 언어**: 구역 = 세로 막대, 데이터 = 작은 색 블록, 키 도메인 = 고정 8색(발표자료·카탈로그와 동일 HEX)
 - Professional lighting, no clutter, no excessive effects
 - 품질 키워드: "ultra sharp, high resolution, publication-quality, balanced composition, trustworthy academic tone"
 - **정확성 규칙**: 숫자·블록 이름·그래프는 영상 생성 모델에 맡기지 않고 편집 단계에서 텍스트·원고 그림으로 얹는다. 모든 Visual Prompt에 "no text in the frame"을 넣는다. 결과 수치가 나오는 화면에는 작은 글씨로 "시뮬레이션 결과"를 표기한다.
@@ -92,10 +92,10 @@ XLO-ZNS 논문·발표자료(02-01 맞춤판)·기술 카탈로그(03-01 맞춤�
 
 ### 장면 4
 - 시간: 12–15초 (Close)
-- 화면 내용: 블루 그라데이션 위 XLO-ZNS 로고형 타이틀, 작은 칩 아이콘(1클록 결정 경로), 하단 학생·대학 정보.
+- 화면 내용: 블루 그라데이션 위 KD-ZNS 로고형 타이틀, 작은 칩 아이콘(1클록 결정 경로), 하단 학생·대학 정보.
 - 나레이션: 없음
 - Visual Prompt: "Vertical 9:16 closing frame, soft university blue to light gray gradient, a small minimal chip icon with a single clean pulse line suggesting a one-cycle hardware decision, subtle vertical zone-column motif at the edges, large empty center for title text, calm and confident, no text in the frame, ultra sharp, high resolution, publication-quality, balanced composition, trustworthy academic tone"
-- 화면 텍스트: "XLO-ZNS · 전남대학교 전자통신공학과 · 이현창"
+- 화면 텍스트: "KD-ZNS · 전남대학교 전자통신공학과 · 이현창"
 
 ---
 
@@ -106,7 +106,7 @@ XLO-ZNS 논문·발표자료(02-01 맞춤판)·기술 카탈로그(03-01 맞춤�
 - 화면 내용: 데이터센터 서버 랙 블러 배경에 자물쇠·키 라인 아이콘, 제목 등장.
 - 나레이션: "클라우드 스토리지에서는 테넌트마다 자기 키로 데이터를 암호화합니다. 키를 파기하면 데이터는 즉시 지워진 것으로 봅니다."
 - Visual Prompt: "16:9 cinematic slow dolly shot through a softly blurred modern data center aisle, server racks with NVMe drive trays glowing faintly in a few muted colors, a subtle line-art padlock and key motif fading in over the scene, university blue and light gray grading, ample negative space on the left for a title, no text in the frame, ultra sharp, high resolution, publication-quality, balanced composition, trustworthy academic tone"
-- 화면 텍스트: "XLO-ZNS: 암호화 ZNS SSD를 위한 키 도메인 인지 구역 배치"
+- 화면 텍스트: "KD-ZNS: 암호화 ZNS SSD를 위한 키 도메인 인지 구역 배치"
 
 ### 장면 2
 - 시간: 8–18초 (문제 정의)
@@ -125,14 +125,14 @@ XLO-ZNS 논문·발표자료(02-01 맞춤판)·기술 카탈로그(03-01 맞춤�
 ### 장면 4
 - 시간: 32–48초 (제안과 차별성)
 - 화면 내용: 4단계 사다리 아이콘이 위에서부터 하나씩 켜짐 → 새 블록이 같은 색 막대로 들어가는 애니메이션 → 자기 막대에 자리가 없을 때 남의 막대로 가지 않고 막대를 닫고 새 막대를 여는 장면 → 칩 아이콘과 "1 cycle".
-- 나레이션: "XLO-ZNS는 열린 구역 하나를 키 도메인 하나에 묶습니다. 같은 키의 구역, 빈 구역, 같은 테넌트의 이전 키 구역 순으로 고르고, 자리가 모자라면 남의 구역에 끼어들지 않고 구역을 닫습니다. 기존 스케줄러가 언제 보낼지를 정한다면, 이 규칙은 누가 함께 살지를 정합니다. 판단은 Verilog로 한 클럭에 끝납니다."
+- 나레이션: "KD-ZNS는 열린 구역 하나를 키 도메인 하나에 묶습니다. 같은 키의 구역, 빈 구역, 같은 테넌트의 이전 키 구역 순으로 고르고, 자리가 모자라면 남의 구역에 끼어들지 않고 구역을 닫습니다. 기존 스케줄러가 언제 보낼지를 정한다면, 이 규칙은 누가 함께 살지를 정합니다. 판단은 Verilog로 한 클럭에 끝납니다."
 - Visual Prompt: "16:9 light isometric explainer animation, a four-step vertical priority ladder icon lighting up from top to bottom on the left, on the right incoming small colored blocks dropping into storage zone columns that each hold only their own color, one column that is nearly full gets a clean closing cap while a fresh empty column slides in beside it, ending on a minimal chip icon with a single pulse line, white background, accent blue highlights, consistent eight-color palette, no text in the frame, ultra sharp, high resolution, publication-quality, balanced composition, trustworthy academic tone"
 - 화면 텍스트: "① 같은 키 → ② 빈 구역 → ③ 같은 테넌트 이전 키 → ④ 가장 덜 찬 구역 / 자리 부족 시: 구역 닫기 / 결정 1클록"
 
 ### 장면 5
 - 시간: 48–62초 (결과)
 - 화면 내용: 지표 카드 3개가 차례로 등장(112×, 98.6%, 0 B/B·0.09 s) → **원고 그림 7**(퇴역 과정)을 화면 오른쪽에 배치 → 막대그래프 7.50 s vs 0.09 s.
-- 나레이션: "시뮬레이션에서 키 도메인 경계는 백십이 분의 일로 줄었고, 구역의 98.6퍼센트가 한 테넌트의 데이터만 담았습니다. 테넌트 하나를 지울 때 기존 방식은 바이트당 8.16바이트를 옮기며 7.5초가 걸렸지만, XLO-ZNS는 아무것도 옮기지 않고 0.09초 만에 끝냈습니다."
+- 나레이션: "시뮬레이션에서 키 도메인 경계는 백십이 분의 일로 줄었고, 구역의 98.6퍼센트가 한 테넌트의 데이터만 담았습니다. 테넌트 하나를 지울 때 기존 방식은 바이트당 8.16바이트를 옮기며 7.5초가 걸렸지만, KD-ZNS는 아무것도 옮기지 않고 0.09초 만에 끝냈습니다."
 - Visual Prompt: "16:9 clean data visualization backdrop, white background with a faint light-blue grid, three empty rounded metric card frames sliding in from the left one after another, and on the right a minimal horizontal two-bar chart animating with a long gray bar and a very short blue bar, generous empty space inside the cards for numbers added in editing, modern data visualization style, no text in the frame, ultra sharp, high resolution, publication-quality, balanced composition, trustworthy academic tone"
 - 화면 텍스트: "키 도메인 경계 112배↓ · 단일 테넌트 구역 98.6% · 재배치 8.16 → 0 B/B · 7.50 s → 0.09 s" (작게: 이산사건 시뮬레이션, 8 seeds)
 
@@ -148,9 +148,9 @@ XLO-ZNS 논문·발표자료(02-01 맞춤판)·기술 카탈로그(03-01 맞춤�
 - 화면 내용: 데이터센터·임베디드 게이트웨이·스마트폰 아이콘 3개 → 제목, GitHub QR, 전남대학교 로고 영역.
 - 나레이션: "테넌트가 떠나는 암호화 스토리지에서, 배치는 삭제 비용을 결정합니다. 시뮬레이터와 RTL은 GitHub에 공개되어 있습니다. 전남대학교 이현창이었습니다."
 - Visual Prompt: "16:9 closing frame, three small minimal line icons in a row — a cloud storage rack, an embedded gateway board and a smartphone — each beside a few single-color zone columns, above a soft university blue to light gray gradient, a square empty area on the lower right for a QR code and a space at the bottom for university branding, calm and credible, no text in the frame, ultra sharp, high resolution, publication-quality, balanced composition, trustworthy academic tone"
-- 화면 텍스트: "XLO-ZNS · github.com/hyeonchang1021/xlo-zns-block-diagram · 전남대학교 전자통신공학과 · 이현창(230681) · 기초마이크로프로세서 · 지도교수 한철민"
+- 화면 텍스트: "KD-ZNS · github.com/hyeonchang1021/xlo-zns-block-diagram · 전남대학교 전자통신공학과 · 이현창(230681) · 기초마이크로프로세서 · 지도교수 한철민"
 
-### 나레이션 가이드 (XLO-ZNS)
+### 나레이션 가이드 (KD-ZNS)
 - 1인칭("저는 …")으로 학생의 문제 정의와 개입 지점 선택을 드러낸다.
 - 숫자 읽기: "112배"는 "백십이 배", "0.09초"는 "영 점 영구 초", "98.6퍼센트"는 "구십팔 점 육 퍼센트"로 또박또박.
 - 전체 나레이션 약 85초 분량 — 녹음 후 장면 길이를 나레이션에 맞춰 조정(75~90초 범위 유지).
@@ -177,12 +177,12 @@ XLO-ZNS 논문·발표자료(02-01 맞춤판)·기술 카탈로그(03-01 맞춤�
 
 ## 사용 예시 프롬프트
 ```
-질문_ID : 20261205claudeXLOZNSQ0n
-첨부한 XLO-ZNS 논문·발표자료·카탈로그 요약과 이 맞춤 지시어를 바탕으로,
+질문_ID : 20261205claudeKDZNSQ0n
+첨부한 KD-ZNS 논문·발표자료·카탈로그 요약과 이 맞춤 지시어를 바탕으로,
 1) 15초 9:16 임팩트 숏폼
 2) 75초 16:9 나레이션 설명 영상
 두 버전의 장면별 스크립트와 Visual Prompt를 최종 확정하고,
 내가 쓰는 도구로 영상을 만드는 순서를 단계별로 안내하라.
 ```
 
-* LLM은 이 맞춤 프롬프트를 사용하여 XLO-ZNS의 "논문 → 발표자료 → 카탈로그"에서 → **영상**까지 일관된 메시지와 품질로 대외 홍보 자료를 생산한다. LLM은 이현창 학생의 연속된 Q&A, 논문, 발표자료, 카탈로그 중 하나 이상을 검토하여 위 동영상 생성 command prompt를 완성하고, 품질 향상을 위해 개선이 필요하면 학생에게 추가 정보를 요청하는 연속된 Q&A를 가이드한다. 완료된 command prompt로 논문 동영상을 생성하는 방법을 위 "동영상 생성 방법" 순서로 연속된 Q&A를 통해 가이드한다.
+* LLM은 이 맞춤 프롬프트를 사용하여 KD-ZNS의 "논문 → 발표자료 → 카탈로그"에서 → **영상**까지 일관된 메시지와 품질로 대외 홍보 자료를 생산한다. LLM은 이현창 학생의 연속된 Q&A, 논문, 발표자료, 카탈로그 중 하나 이상을 검토하여 위 동영상 생성 command prompt를 완성하고, 품질 향상을 위해 개선이 필요하면 학생에게 추가 정보를 요청하는 연속된 Q&A를 가이드한다. 완료된 command prompt로 논문 동영상을 생성하는 방법을 위 "동영상 생성 방법" 순서로 연속된 Q&A를 통해 가이드한다.

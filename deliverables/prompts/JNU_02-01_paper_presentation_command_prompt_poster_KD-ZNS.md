@@ -1,22 +1,22 @@
-# LLM command prompt for Presentation Generation — XLO-ZNS 맞춤판
-- Title : LLM command prompt for Presentation Generation (XLO-ZNS 맞춤판)
+# LLM command prompt for Presentation Generation — KD-ZNS 맞춤판
+- Title : LLM command prompt for Presentation Generation (KD-ZNS 맞춤판)
 - Author : Lucas.Cheolmin Han
 - Collaborator : WJ.ZEN
 - Student : 이현창 (Hyeonchang Lee)
 - Date Create : 20261202
 - Date Fixed : 20261205
-- 질문 ID : 20261205claudeXLOZNSQ01 (이 파일 생성) → 발표자료 생성 요청 시 다음 번호 사용
+- 질문 ID : 20261205claudeKDZNSQ01 (이 파일 생성) → 발표자료 생성 요청 시 다음 번호 사용
 - Status : Continue
 ---
-# 발표자료 생성 LLM 명령 프롬프트 (학부 전공 프로젝트용) — XLO-ZNS
+# 발표자료 생성 LLM 명령 프롬프트 (학부 전공 프로젝트용) — KD-ZNS
 
 ## 목적
-이현창 학생의 논문 「XLO-ZNS: Key-Domain-Aware Zone Placement for Encrypted Zoned Namespace SSDs」를 입력으로, **포맷이 통일된** 발표자료(16:9, 11장)를 생성한다.
+이현창 학생의 논문 「KD-ZNS: Key-Domain-Aware Zone Placement for Encrypted Zoned Namespace SSDs」를 입력으로, **포맷이 통일된** 발표자료(16:9, 11장)를 생성한다.
 각 슬라이드마다 **이미지 생성용 [Image Prompt]**를 출력하며, 배경과 주요 이미지는 논문의 산업(데이터센터 멀티테넌트 암호화 스토리지·ZNS SSD)·이슈(테넌트 키 도메인이 구역에 섞임)·해결 수단(키 도메인 인지 배치)에 맞춘다.
 온라인 웹페이지(PC/모바일)에서 학생 간 규격이 일정하게 보이도록 하는 것이 핵심이다.
 
 ## 입력
-- 01-01/01-02 단계에서 완성된 XLO-ZNS 논문 (또는 원고 `XLO-ZNS_이현창.pdf`)
+- 01-01/01-02 단계에서 완성된 KD-ZNS 논문 (또는 원고 `XLO-ZNS_이현창.pdf`(옛 이름 XLO-ZNS 시절 파일))
 - 원고 그림: 그림 1(쓰기 경로 블록도), 그림 3(τ_sw 스윕), 그림 7(퇴역 과정), 그림 8(Zynq 시스템), 그림 9(결정 경로 RTL)
 - GitHub 블록도·회로도·시뮬레이터: https://github.com/hyeonchang1021/xlo-zns-block-diagram
 
@@ -27,7 +27,7 @@
 - 반응형 웹에 적합한 간결한 구조
 
 ## 공통 디자인 규칙 (포맷 통일)
-- **레이아웃 패턴**: 상단 얇은 헤더 바(좌: XLO-ZNS, 우: 섹션명), 하단 푸터(「기초마이크로프로세서 · 2026년 2학기」). 본문은 좌측 정렬 또는 중앙 카드.
+- **레이아웃 패턴**: 상단 얇은 헤더 바(좌: KD-ZNS, 우: 섹션명), 하단 푸터(「기초마이크로프로세서 · 2026년 2학기」). 본문은 좌측 정렬 또는 중앙 카드.
 - **색상 톤**: 전남대 계열 블루·그레이 기본. 산업 분야 = 반도체/스토리지 → **포인트 컬러 블루**. 보조 규칙: **키 도메인(테넌트) 8개는 채도 낮은 8색 팔레트로 고정**(모든 슬라이드·카탈로그·영상에서 동일 순서) — "섞임 vs 순수"를 색으로 한눈에 보이게 하는 이 발표의 시각 언어.
 - **타이포그래피**: 제목 크게, 본문 모바일 기준 16px 이상. 수치는 굵게, 단위는 작게.
 - **이미지 스타일 통일**: 배경 = 깔끔한 그라데이션 또는 은은한 데이터센터 블러 / 주요 이미지 = 플랫 또는 라이트 아이소메트릭 일러스트, **구역(zone)은 세로 막대, 데이터는 색 블록**으로 일관 표현 / 과도한 사실주의 지양.
@@ -38,7 +38,7 @@
 ### 슬라이드 1: 겉표지 (Cover)
 - 좌측 상단: 2026 / 기초마이크로프로세서 / 2학기
 - 우측 상단: 전남대학교
-- 상단 중앙: XLO-ZNS: Key-Domain-Aware Zone Placement for Encrypted Zoned Namespace SSDs
+- 상단 중앙: KD-ZNS: Key-Domain-Aware Zone Placement for Encrypted Zoned Namespace SSDs
   (부제: 암호화 ZNS SSD를 위한 키 도메인 인지 구역 배치)
 - 하단 우측: 230681 / 이현창 / 지도교수 한철민 (3단)
 - 하단 좌측: 페이지 번호 생략
@@ -54,7 +54,7 @@
 | 2 | 문제 정의 | ZNS에서 호스트 배치가 "어떤 키 도메인이 한 구역을 공유하는가"를 정하지만, 이를 의도적으로 정하는 스케줄러가 없음 |
 | 3 | 시스템 개입 지점 | 쓰기 경로 중 **배치(Placement) 계층** — dispatch·암호화 엔진·reclaim은 그대로 |
 | 4 | 제안 방법 | 4단계 배치 규칙 + finish on misfit + 캡 규칙·idle-zone 계수 |
-| 5 | 차별성 | 기존 ZNS 스케줄러는 "언제·얼마나 넓게" 보냄 → XLO-ZNS는 "어떤 키 도메인이 함께 사는가"를 결정 |
+| 5 | 차별성 | 기존 ZNS 스케줄러는 "언제·얼마나 넓게" 보냄 → KD-ZNS는 "어떤 키 도메인이 함께 사는가"를 결정 |
 | 6 | 실험 조건 | 이산사건 시뮬레이터, 256 구역 × 64 MiB, MOR 14, 8 테넌트, 8 seeds |
 | 7 | 핵심 결과 | 키 도메인 경계 112배↓, 순수 구역 98.6%, 퇴역 시 재배치 0·0.09 s |
 | 8 | 하드웨어 구현 | Verilog 결정 경로 1클록, 480,000 결정 검증 |
@@ -66,7 +66,7 @@
   "Clean minimal professional research presentation slide background with a very subtle geometric grid, soft blue-gray tone, faint thin vertical lines evoking storage zones along the far right edge only, no distracting elements, large calm central area suitable for overlaying a ten-row structured table, ample negative space, consistent margins. Clean vector-like precision, crisp edges, academic aesthetic, trustworthy, balanced composition, excellent readability, no text in the image itself, consistent color grading across all slides, university-appropriate professional tone, ultra high resolution."
 
 ### 슬라이드 3: 시스템 다이어그램 + 이슈 강조
-- **본 이미지 = 원고 그림 1** (Tenants → Dispatch → **Placement(XLO-ZNS)** → AES-XTS engine → ZNS SSD, 아래 Reclaim)
+- **본 이미지 = 원고 그림 1** (Tenants → Dispatch → **Placement(KD-ZNS)** → AES-XTS engine → ZNS SSD, 아래 Reclaim)
 - 강조 블록: **Placement** (포인트 블루, 굵은 테두리)
 - 말풍선(선행연구 현황): "eZNS·ZNSFQ·ZINC·WALTZ는 *언제·얼마나 넓게* 보낼지를 결정한다. *어떤 키 도메인이 한 구역을 공유할지*는 아무도 결정하지 않는다."
 - 보조 말풍선(Reclaim 블록): "구역은 통째로만 리셋 → 섞인 구역은 남의 데이터를 먼저 옮겨야 비울 수 있다"
@@ -79,7 +79,7 @@
 - **좌: 기존(SECURE-NAIVE, 가장 덜 찬 구역에 쓰기)**
   - 모든 구역에 8색이 섞임
   - 배치당 키 도메인 경계 **0.8259**, 순수 구역 **0.2%**
-- **우: 제안(XLO-ZNS, 4단계 규칙)**
+- **우: 제안(KD-ZNS, 4단계 규칙)**
   - ① 같은 키 도메인 구역 → ② 미결합 구역 → ③ 같은 클래스·이전 키 epoch 구역 → ④ 가장 덜 찬 구역
   - 자기 구역에 자리가 부족하면 남의 구역으로 넘어가지 않고 **구역을 닫고 새 구역(finish on misfit)**
   - 배치당 경계 **0.0074 (112배↓)**, 순수 구역 **98.6%**
@@ -93,7 +93,7 @@
 - 장치: 256 구역 × 64 MiB, MOR 14, append 3.0 GB/s, 리셋 2.4 ms
 - 워크로드: 8 클래스(Zipf 1.1), 키 교체 24 MiB마다, 배치 32~512 KiB, 3,010 배치/s, 점유율 72%
 - 암호화: AES-XTS 단위 4 KiB, 단위당 0.34 µs, 키 재적재 τ_sw = 8 µs(기본값, zone-bound 엔진 가정)
-- 정책: BASE-ZNS(암호화 없음, 보정 기준) / SECURE-NAIVE / XLO-ZNS(strict fit, finish on misfit) / lifetime oracle — **모든 정책이 같은 open-set·reclaim 규율 공유**
+- 정책: BASE-ZNS(암호화 없음, 보정 기준) / SECURE-NAIVE / KD-ZNS(strict fit, finish on misfit) / lifetime oracle — **모든 정책이 같은 open-set·reclaim 규율 공유**
 - 통계: 동작점 8 seeds, 스윕 5 seeds, 95% 구간, 워밍업 60 s + 측정 24 s, 정상상태 검사
 - 하단 좌측: 페이지 번호 5
 - **[Image Prompt]**:
@@ -102,14 +102,14 @@
 ### 슬라이드 6: 결과 ① — 동작점 비교
 - 비교 표 (8 seeds 평균):
 
-| 지표 | SECURE-NAIVE | XLO strict | **XLO finish** |
+| 지표 | SECURE-NAIVE | KD strict | **KD finish** |
 |---|---|---|---|
 | 배치당 B_k | 0.8259 | 0.0811 (÷10) | **0.0074 (÷112)** |
 | 장치 이용률 | 0.742 | 0.694 | 0.732 |
 | 쓰기 증폭 | 2.524 | 2.452 | 2.595 |
 | P99 append | 3.13 ms | 3.31 ms | 3.37 ms |
 
-- 그래프: **원고 그림 3**(τ_sw 0.25~128 µs 스윕) — "XLO-ZNS는 키 재적재 비용에 무관하게 평탄"
+- 그래프: **원고 그림 3**(τ_sw 0.25~128 µs 스윕) — "KD-ZNS는 키 재적재 비용에 무관하게 평탄"
 - 한 줄 메시지: "경계는 크게 줄었지만, 이용률 이득은 zone-bound 엔진·τ_sw = 8 µs 가정에서만 성립한다."
 - 하단 좌측: 페이지 번호 6
 - **[Image Prompt]** (결과 슬라이드 배경):
@@ -119,7 +119,7 @@
 - 상황: 8 테넌트 중 1개(4순위 클래스, 1.09 GiB)의 키를 실행 중 파기
 - **원고 그림 7** + 핵심 수치 3개 카드:
 
-| | SECURE-NAIVE | **XLO-ZNS (finish)** |
+| | SECURE-NAIVE | **KD-ZNS (finish)** |
 |---|---|---|
 | 암호문이 남은 구역 | 241 / 256 | **23** |
 | 다른 테넌트 데이터 재배치 | 8.16 B/B | **0** |
@@ -143,7 +143,7 @@
 - **정성(정직한 음성 결과)**:
   - 키 재적재: 소프트웨어 0.08~0.14 µs → 키 색인형 엔진은 배치와 무관하게 같은 재적재 → **절감은 zone-bound·느린 재적재 엔진에서만**
   - 쓰기 증폭: −38.9% ~ +9.7%, 워크로드가 부호를 결정 / 열린 구역 과잉(MOR 28) +27.7% → 캡 규칙+idle 계수로 −3.8%
-  - 꼬리 지연: 리셋 duty cycle 4.8% > 1% → P99는 리셋이 결정, XLO-ZNS는 +5.6~7.5% 악화 → **reset-aware hold 적용 시 SECURE-NAIVE 대비 P99 −0.06~−0.10 ms**
+  - 꼬리 지연: 리셋 duty cycle 4.8% > 1% → P99는 리셋이 결정, KD-ZNS는 +5.6~7.5% 악화 → **reset-aware hold 적용 시 SECURE-NAIVE 대비 P99 −0.06~−0.10 ms**
 - **한계 및 개선 방향**: 시뮬레이션 전용·합성 워크로드·퇴역 1회·단일 저자 / Zynq 보드 측정, 트레이스 기반 테넌트 입퇴장, ConfZNS++ 재현
 - 하단 좌측: 페이지 번호 9
 - **[Image Prompt]**:
@@ -175,7 +175,7 @@
 1. 모든 프롬프트는 **영문**.
 2. 규격 명시: "academic conference poster style" 또는 "professional research presentation slide background", "suitable for A0/A1 poster or 16:9 presentation slide", "clear visual hierarchy, high legibility from distance, ample negative space for title and text overlay", "consistent margins, balanced composition, no clutter".
 3. 스타일 키워드 통일: "professional, clean, modern, presentation-ready, high-resolution, soft lighting, ample negative space, sharp details, high contrast for readability".
-4. XLO-ZNS 고유 시각 언어 유지: **구역 = 세로 막대, 데이터 = 작은 색 블록, 키 도메인 = 고정 8색**, 섞임(혼색 모자이크) vs 순수(단색 막대).
+4. KD-ZNS 고유 시각 언어 유지: **구역 = 세로 막대, 데이터 = 작은 색 블록, 키 도메인 = 고정 8색**, 섞임(혼색 모자이크) vs 순수(단색 막대).
 5. 텍스트 공간(negative space)을 명시하고 중요 요소의 위치를 지정.
 6. 과도하게 복잡한 장면 지양.
 7. 각 [Image Prompt]는 2~4문장.
@@ -210,12 +210,12 @@
 
 ## 사용 예시
 ```
-질문_ID : 20261205claudeXLOZNSQ0n
-첨부한 XLO-ZNS 논문을 입력으로 받아, 이 맞춤 지시어에 따라
+질문_ID : 20261205claudeKDZNSQ0n
+첨부한 KD-ZNS 논문을 입력으로 받아, 이 맞춤 지시어에 따라
 포맷이 통일된 11장 발표자료를 생성하라.
 각 슬라이드마다 [Image Prompt]를 반드시 포함하라.
 ```
 
 전체 디자인 일관성 확인: 11장 모두 상단 헤더 바·하단 푸터·블루/그레이 톤·고정 8색 키 도메인 팔레트·"구역=세로 막대, 데이터=색 블록" 표현을 공유하며, 모든 [Image Prompt]는 "no text in the image itself"와 "consistent color grading across all slides"로 끝난다.
 
-* LLM은 이 지시어를 따라, 연속된 Q&A와 XLO-ZNS 논문으로부터 발표자료와 페이지별 이미지 생성용 Command Prompt를 생성한다. 생성된 Command Prompt를 검토한 후 보완할 사항이 나타나면, 학생(이현창)에게 연속된 Q&A를 가이드하여 최종 발표자료 Command Prompt를 완성한다. 이미지 생성용 command prompt가 완료되면, LLM은 위 "이미지 생성 및 슬라이드 조립 가이드" 순서로 이미지 생성을 완료하도록 연속된 Q&A를 가이드한다.
+* LLM은 이 지시어를 따라, 연속된 Q&A와 KD-ZNS 논문으로부터 발표자료와 페이지별 이미지 생성용 Command Prompt를 생성한다. 생성된 Command Prompt를 검토한 후 보완할 사항이 나타나면, 학생(이현창)에게 연속된 Q&A를 가이드하여 최종 발표자료 Command Prompt를 완성한다. 이미지 생성용 command prompt가 완료되면, LLM은 위 "이미지 생성 및 슬라이드 조립 가이드" 순서로 이미지 생성을 완료하도록 연속된 Q&A를 가이드한다.

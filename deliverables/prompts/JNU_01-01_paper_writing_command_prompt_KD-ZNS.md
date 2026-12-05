@@ -1,31 +1,31 @@
-# LLM 논문 생성 Command Prompt — XLO-ZNS 맞춤판
-- Title : LLM 논문 생성 Command Prompt (XLO-ZNS 맞춤판)
+# LLM 논문 생성 Command Prompt — KD-ZNS 맞춤판
+- Title : LLM 논문 생성 Command Prompt (KD-ZNS 맞춤판)
 - Author : Lucas.Cheolmin Han
 - Collaborator : WJ.ZEN
 - Student : 이현창 (Hyeonchang Lee)
 - Date Create : 20261202
 - Date Fixed : 20261205
-- 질문 ID : 20261205claudeXLOZNSQ01 (이 파일 생성) → 논문 생성 요청 시 20261205claudeXLOZNSQ02부터 사용
+- 질문 ID : 20261205claudeKDZNSQ01 (이 파일 생성) → 논문 생성 요청 시 20261205claudeKDZNSQ02부터 사용
 - Status : Continue
 ---
-# LLM 논문 작성 지시어 (학부 전공 프로젝트용 IEEE 스타일) — XLO-ZNS
+# LLM 논문 작성 지시어 (학부 전공 프로젝트용 IEEE 스타일) — KD-ZNS
 
 ## 목적
-학생(이현창)의 연구 「XLO-ZNS: Key-Domain-Aware Zone Placement for Encrypted Zoned Namespace SSDs」(현재본: 단일 컬럼 31쪽, 2026년 11월판 PDF `XLO-ZNS_이현창.pdf`)를 **IEEE Transactions 2단 컬럼 형식**의 규격화된 논문으로 재구성한다.
-첨부 IEEE 샘플(AxBMs, 2021)의 목차 구조·레이아웃 규격을 준수하되, 섹션 이름과 비교 지표는 아래에 정한 XLO-ZNS용 매핑을 따른다.
+학생(이현창)의 연구 「KD-ZNS: Key-Domain-Aware Zone Placement for Encrypted Zoned Namespace SSDs」(현재본: 단일 컬럼 31쪽, 2026년 11월판 PDF `XLO-ZNS_이현창.pdf`)를 **IEEE Transactions 2단 컬럼 형식**의 규격화된 논문으로 재구성한다.
+첨부 IEEE 샘플(AxBMs, 2021)의 목차 구조·레이아웃 규격을 준수하되, 섹션 이름과 비교 지표는 아래에 정한 KD-ZNS용 매핑을 따른다.
 모든 레이아웃 규칙은 반드시 준수하며, 위배 시 자동 수정 또는 [레이아웃 수정 필요] 표시를 한다.
 
 > **주의 (원고와 템플릿의 차이)**
 > 1. 현재 원고는 ACM 형식(1~9절 + 부록 A~D)이다. IEEE 구조(I~VI + 부록)로 옮기면서 **수치·주장은 한 글자도 새로 만들지 않는다.** 모든 수치는 현재 원고의 표 2~17 값을 그대로 쓴다.
-> 2. 템플릿의 "B. Partial Product 설계"는 곱셈기 샘플용 항목이므로, XLO-ZNS에서는 아래 III-B(미스핏 규칙·캡 규칙)로 대체한다.
-> 3. 비교 지표 Area/Delay/Power/MRED는 XLO-ZNS 지표(B_k, 쓰기 증폭, 장치 이용률, P99, 순도, 부수 재배치량, 퇴역 시간, LUT/클록)로 대체한다.
+> 2. 템플릿의 "B. Partial Product 설계"는 곱셈기 샘플용 항목이므로, KD-ZNS에서는 아래 III-B(미스핏 규칙·캡 규칙)로 대체한다.
+> 3. 비교 지표 Area/Delay/Power/MRED는 KD-ZNS 지표(B_k, 쓰기 증폭, 장치 이용률, P99, 순도, 부수 재배치량, 퇴역 시간, LUT/클록)로 대체한다.
 > 4. 31쪽 단일 컬럼 원고는 IEEE 2단으로 약 14~16쪽 분량이 된다. 학회(conference) 모드를 택하면 대폭 압축이 필요하므로 기본값은 **journal 모드**로 하고, 학생에게 목표 투고처를 먼저 확인한다.
 
-## 공통 입력 필드 (XLO-ZNS 값으로 채움)
+## 공통 입력 필드 (KD-ZNS 값으로 채움)
 | 필드 | 값 | 상태 |
 |---|---|---|
-| title_en | XLO-ZNS: Key-Domain-Aware Zone Placement for Encrypted Zoned Namespace SSDs | 확정 |
-| title_ko | XLO-ZNS: 암호화 ZNS SSD를 위한 키 도메인 인지 구역 배치 | 확정 (국문판 원고 제목과 동일) |
+| title_en | KD-ZNS: Key-Domain-Aware Zone Placement for Encrypted Zoned Namespace SSDs | 확정 |
+| title_ko | KD-ZNS: 암호화 ZNS SSD를 위한 키 도메인 인지 구역 배치 | 확정 (국문판 원고 제목과 동일) |
 | student_info | 이현창 / 학번 230681 / 교과목 기초마이크로프로세서 / 2026년 2학기 / 전남대학교 전자통신공학과 / 지도교수 한철민 교수 | 확정 |
 | abstract_en | 아래 "초록 초안" 참조 (원고 초록 약 270단어 → 150~200단어로 압축 필요) | 초안 |
 | abstract_ko | 아래 "초록 초안" 참조 (400~500자) | 초안 |
@@ -40,7 +40,7 @@
 | media_assets | 그림 1~9, 표 1~17, 식 (1)~(11) — 아래 "미디어 자산 배치표" 참조 | 확정 |
 
 ### 핵심 수치 표 (본문·초록·비교표에 쓸 값 — 이 값 이외의 수치 생성 금지)
-| 항목 | SECURE-NAIVE | XLO-ZNS strict fit | XLO-ZNS finish on misfit | 출처 |
+| 항목 | SECURE-NAIVE | KD-ZNS strict fit | KD-ZNS finish on misfit | 출처 |
 |---|---|---|---|---|
 | 배치당 B_k | 0.8259 | 0.0811 (÷10) | 0.0074 (÷112) | 표 2·3 |
 | 장치 이용률 | 0.742 | 0.694 (−6.5%) | 0.732 (−1.5%) | 표 2·3 |
@@ -52,18 +52,18 @@
 | 테넌트 퇴역: 실제 재배치(B/B) | 8.16 | 2.39 | 0.00 | 표 8 |
 | 테넌트 퇴역: 마지막 리셋까지 | 7.50 s | 2.18 s | 0.09 s | 표 8 |
 
-추가 수치: 소프트웨어 AES-256-XTS 키 설정 0.076 µs(AES-NI)~0.137 µs(표 4) / τ_sw 0.25~128 µs 스윕에서 XLO-ZNS 장치 이용률 0.731~0.737로 평탄(그림 3) / WA 변화 −38.9%(ω=0.25)~+9.7%(κ=0) / MOR=28에서 +27.7% → 캡 규칙+idle-zone 계수로 −3.8%(표 9) / 기본 구성에서 캡+idle 계수 WA −4.0±0.7% / reset-aware hold 적용 시 SECURE-NAIVE(hold 없음) 대비 P99 −0.10±0.02 ms(strict)·−0.06±0.02 ms(finish), 캡+idle 계수+hold 조합에서는 같은 hold의 SECURE-NAIVE 대비 −0.09±0.04 ms / RTL: 1클록, 480,000 결정 불일치 0, iCE40 HX8K 3,619 셀·10.21 MHz(약 98 ns), Zynq UltraScale+ 매핑 2,556 LUT·757 FF(표 13).
+추가 수치: 소프트웨어 AES-256-XTS 키 설정 0.076 µs(AES-NI)~0.137 µs(표 4) / τ_sw 0.25~128 µs 스윕에서 KD-ZNS 장치 이용률 0.731~0.737로 평탄(그림 3) / WA 변화 −38.9%(ω=0.25)~+9.7%(κ=0) / MOR=28에서 +27.7% → 캡 규칙+idle-zone 계수로 −3.8%(표 9) / 기본 구성에서 캡+idle 계수 WA −4.0±0.7% / reset-aware hold 적용 시 SECURE-NAIVE(hold 없음) 대비 P99 −0.10±0.02 ms(strict)·−0.06±0.02 ms(finish), 캡+idle 계수+hold 조합에서는 같은 hold의 SECURE-NAIVE 대비 −0.09±0.04 ms / RTL: 1클록, 480,000 결정 불일치 0, iCE40 HX8K 3,619 셀·10.21 MHz(약 98 ns), Zynq UltraScale+ 매핑 2,556 LUT·757 FF(표 13).
 
 > **수치 인용 규칙**: B_k 감소 배수는 반드시 미스핏 규칙과 함께 쓴다("finish on misfit에서 112배"). 이용률·append 절감은 반드시 "zone-bound 엔진, τ_sw = 8 µs 가정"을 붙인다. 모든 성능 수치는 "시뮬레이션 결과"임을 밝힌다.
 
 ### 초록 초안
 **abstract_en (약 190단어, 단일 문단, 수식·인용 없음)**
-Zoned Namespace (ZNS) SSDs move data placement and reclamation to the host. When the device encrypts data at rest under per-tenant keys, host placement decides which key domains share a zone, and therefore what it costs to retire a tenant: destroying its key erases the data cryptographically, but its ciphertext and space are released only when every zone holding them is reset. We present XLO-ZNS, a four-tier placement rule that binds each open zone to one key domain. In a discrete-event simulator in which all policies share one open-zone and reclaim discipline, XLO-ZNS reduces key-domain crossings by a factor of 10 or 112, depending on how a batch that does not fit its zone is handled, and leaves 98.6% of zones holding a single tenant's data. When one of eight tenants is retired, an oblivious scheduler relocates 8.16 bytes of other tenants' data per retired byte over 7.50 s; under XLO-ZNS nothing is relocated and the last zone is reset after 0.09 s. Key-reload savings appear only for zone-bound engines with slow reloads, the effect on write amplification ranges from −38.9% to +9.7% with the workload, and P99 latency remains bounded by zone resets. A one-cycle Verilog decision path is verified over 480,000 decisions.
+Zoned Namespace (ZNS) SSDs move data placement and reclamation to the host. When the device encrypts data at rest under per-tenant keys, host placement decides which key domains share a zone, and therefore what it costs to retire a tenant: destroying its key erases the data cryptographically, but its ciphertext and space are released only when every zone holding them is reset. We present KD-ZNS, a four-tier placement rule that binds each open zone to one key domain. In a discrete-event simulator in which all policies share one open-zone and reclaim discipline, KD-ZNS reduces key-domain crossings by a factor of 10 or 112, depending on how a batch that does not fit its zone is handled, and leaves 98.6% of zones holding a single tenant's data. When one of eight tenants is retired, an oblivious scheduler relocates 8.16 bytes of other tenants' data per retired byte over 7.50 s; under KD-ZNS nothing is relocated and the last zone is reset after 0.09 s. Key-reload savings appear only for zone-bound engines with slow reloads, the effect on write amplification ranges from −38.9% to +9.7% with the workload, and P99 latency remains bounded by zone resets. A one-cycle Verilog decision path is verified over 480,000 decisions.
 
 **abstract_ko (약 480자)**
-ZNS SSD는 데이터 배치와 회수를 호스트로 옮긴다. 장치가 테넌트별 키로 데이터를 암호화하면, 호스트의 배치가 어떤 키 도메인들이 한 구역을 공유할지를 정하고, 그에 따라 테넌트 퇴역 비용이 정해진다. 키를 파기하면 데이터는 암호학적으로 소거되지만, 암호문과 공간은 그 데이터를 담은 구역이 리셋되어야 회수된다. 본 논문은 열린 구역 하나를 키 도메인 하나에 묶는 4단계 배치 규칙 XLO-ZNS를 제안한다. 모든 정책이 같은 회수 규율을 쓰는 시뮬레이션에서 XLO-ZNS는 키 도메인 경계를 10배 또는 112배 줄이고, 구역의 98.6%가 한 테넌트의 데이터만 담게 한다. 테넌트 8개 중 1개를 퇴역시킬 때 기존 스케줄러는 퇴역 1바이트당 다른 테넌트 데이터 8.16바이트를 7.50초 동안 재배치하지만, XLO-ZNS는 재배치 없이 0.09초 만에 마지막 구역을 리셋한다. 결정 경로는 Verilog로 1클록에 동작한다.
+ZNS SSD는 데이터 배치와 회수를 호스트로 옮긴다. 장치가 테넌트별 키로 데이터를 암호화하면, 호스트의 배치가 어떤 키 도메인들이 한 구역을 공유할지를 정하고, 그에 따라 테넌트 퇴역 비용이 정해진다. 키를 파기하면 데이터는 암호학적으로 소거되지만, 암호문과 공간은 그 데이터를 담은 구역이 리셋되어야 회수된다. 본 논문은 열린 구역 하나를 키 도메인 하나에 묶는 4단계 배치 규칙 KD-ZNS를 제안한다. 모든 정책이 같은 회수 규율을 쓰는 시뮬레이션에서 KD-ZNS는 키 도메인 경계를 10배 또는 112배 줄이고, 구역의 98.6%가 한 테넌트의 데이터만 담게 한다. 테넌트 8개 중 1개를 퇴역시킬 때 기존 스케줄러는 퇴역 1바이트당 다른 테넌트 데이터 8.16바이트를 7.50초 동안 재배치하지만, KD-ZNS는 재배치 없이 0.09초 만에 마지막 구역을 리셋한다. 결정 경로는 Verilog로 1클록에 동작한다.
 
-## 고정 섹션 구조 (IEEE 샘플 목차 준수 — XLO-ZNS 매핑)
+## 고정 섹션 구조 (IEEE 샘플 목차 준수 — KD-ZNS 매핑)
 1. 제목 (Title)
 2. 저자 정보 (Authors) – Hyeonchang Lee (학번 230681), Department of Electronic Communication Engineering, Chonnam National University; 지도교수 Cheolmin Han (각주)
 3. 초록 (Abstract) – 150~200단어(국문 400~500자), 단일 문단, 수식·그림·참고문헌 금지
@@ -107,7 +107,7 @@ ZNS SSD는 데이터 배치와 회수를 호스트로 옮긴다. 장치가 테�
 ### 미디어 자산 배치표 (원고 → IEEE 번호, 배치 환경)
 | 원고 | IEEE 번호(제안) | 내용 | 환경 | 위치 |
 |---|---|---|---|---|
-| 그림 1 | Fig. 1 | 암호화 ZNS 쓰기 경로에서 XLO-ZNS의 위치 | figure* | I 또는 II |
+| 그림 1 | Fig. 1 | 암호화 ZNS 쓰기 경로에서 KD-ZNS의 위치 | figure* | I 또는 II |
 | 그림 2 | Fig. 2 | 원 설계(보조 메커니즘 점선) | figure (축소) 또는 부록 E로 이동 | III-A |
 | 그림 9 | Fig. 3 | 결정 경로 논리 블록도 | figure* | III-D |
 | 그림 8 | Fig. 4 | Zynq 대상 시스템(PS/PL) | figure* | III-D |
@@ -143,15 +143,15 @@ ZNS SSD는 데이터 배치와 회수를 호스트로 옮긴다. 장치가 테�
 7. **영문판을 먼저 완성**하고, 확정 후 국문판을 생성하도록 순차 가이드한다(국문판은 기존 국문 원고 용어를 따른다).
 8. **원고에 없는 수치·실험·인용을 만들지 말 것.** 원고의 "부정적 결과"(P99 미개선, 재적재 절감의 엔진 의존성, WA 부호의 워크로드 의존성)를 삭제하거나 약화하지 말 것 — 이 논문의 신뢰성 근거다.
 
-## 선행 연구 대비 차별성 강조 및 시각화 기법 (XLO-ZNS용)
-- **비교 표 1 — 동작점 (TABLE III 형태)**: 열 = BASE-ZNS / SECURE-NAIVE / XLO-ZNS strict / **XLO-ZNS finish(음영)**. 행 = B_k per batch, 장치 이용률, append 이용률, WA, P99, P99.9, 리셋 수. 8 seeds 평균 ± 95% 반폭.
+## 선행 연구 대비 차별성 강조 및 시각화 기법 (KD-ZNS용)
+- **비교 표 1 — 동작점 (TABLE III 형태)**: 열 = BASE-ZNS / SECURE-NAIVE / KD-ZNS strict / **KD-ZNS finish(음영)**. 행 = B_k per batch, 장치 이용률, append 이용률, WA, P99, P99.9, 리셋 수. 8 seeds 평균 ± 95% 반폭.
 - **비교 표 2 — 순도와 퇴역 비용 (TABLE X·XI 형태)**: 행 = SECURE-NAIVE / strict / **finish(음영)** / static allocation, 열 = 순수 구역(%), collateral(B/B), 암호문 보유 구역 수, 재배치(B/B), 마지막 리셋까지(s).
 - **비교 표 3 — 선행 시스템 위치 (TABLE I)**: eZNS, ZNSFQ, ZINC, WALTZ, CAZA, SepBIT, AutoStream과 "무엇을 결정하는가" 열로 비교. **순위 비교가 아님**을 캡션에 명시(기준선·플랫폼·통계가 다름).
-- **그림**: (a) 퇴역 과정 그림(Fig. 9)에서 "XLO-ZNS는 재배치 0, 0.09 s"를 캡션에 명시 (b) τ_sw 스윕(Fig. 5)에서 "XLO-ZNS는 0.25~128 µs 전 구간에서 평탄" (c) 신규 Pareto형 산점도(Fig. 10)에서 "순도를 얻으면서 WA 손해를 캡 규칙으로 상쇄" 표시.
+- **그림**: (a) 퇴역 과정 그림(Fig. 9)에서 "KD-ZNS는 재배치 0, 0.09 s"를 캡션에 명시 (b) τ_sw 스윕(Fig. 5)에서 "KD-ZNS는 0.25~128 µs 전 구간에서 평탄" (c) 신규 Pareto형 산점도(Fig. 10)에서 "순도를 얻으면서 WA 손해를 캡 규칙으로 상쇄" 표시.
 - **본문 인용 문장 템플릿**:
-  - "Table III shows that, under finish on misfit, XLO-ZNS reduces key-domain crossings from 0.8259 to 0.0074 per batch, a 112-fold reduction over SECURE-NAIVE."
-  - "Table XI shows that retiring one of eight tenants requires relocating 8.16 bytes of other tenants' data per retired byte under SECURE-NAIVE, and none under XLO-ZNS, whose last affected zone is reset after 0.09 s instead of 7.50 s."
-  - "Fig. 5 illustrates that XLO-ZNS is insensitive to the per-crossing cost over a 512-fold range, whereas SECURE-NAIVE overtakes it in device utilisation only below 4–8 µs."
+  - "Table III shows that, under finish on misfit, KD-ZNS reduces key-domain crossings from 0.8259 to 0.0074 per batch, a 112-fold reduction over SECURE-NAIVE."
+  - "Table XI shows that retiring one of eight tenants requires relocating 8.16 bytes of other tenants' data per retired byte under SECURE-NAIVE, and none under KD-ZNS, whose last affected zone is reset after 0.09 s instead of 7.50 s."
+  - "Fig. 5 illustrates that KD-ZNS is insensitive to the per-crossing cost over a 512-fold range, whereas SECURE-NAIVE overtakes it in device utilisation only below 4–8 µs."
 - **차별성 서술의 한계선**: "테넌트를 다른 erase 단위에 분리하는 것"은 새로운 것이 아니다(multi-stream, FDP, 구역 1개/테넌트 정적 할당). 차별성은 ① 암호화 장치에서 그 분리가 무엇을 사고 무엇을 치르는지의 정량 분석, ② 테넌트 수 > 열린 구역 수일 때도 동작하는 규칙(16 도메인/14 구역에서 collateral 16.45 → 1.80 B/B)으로 서술한다.
 
 ## 참고문헌 작성 및 본문 인용 규정
@@ -175,7 +175,7 @@ ZNS SSD는 데이터 배치와 회수를 호스트로 옮긴다. 장치가 테�
 - **객관성**: "우수한/획기적인" 금지. 원고처럼 "어디서는 효과가 없다"를 그대로 기술.
 - **재현 가능성**: 시뮬레이터(Python 681줄 이산사건), 시드 수(동작점 8, 스윕 5), 907회 실행 중 제외·플래그 기준, Verilator 5.48 / Yosys 0.70 / nextpnr 0.11, OpenSSL 3.0 측정 환경, GitHub 링크를 명시.
 - **한계 솔직성**: 원고 8절의 7개 한계를 VI에 요약 유지. 학부 연구로서의 한계(단일 저자, 독립 재현 없음)를 명시.
-- **일관성**: 정책명 BASE-ZNS / SECURE-NAIVE / XLO-ZNS(strict fit, finish on misfit) / lifetime oracle / static allocation, 기호 B_k, τ_sw, τ_r, MOR, MAR, ω, κ, δ. 단위 µs, ms, s, MiB, GiB, bytes per byte. 약어(ZNS, MOR, MAR, WA, XTS, RTL, PS, PL) 첫 사용 시 정의.
+- **일관성**: 정책명 BASE-ZNS / SECURE-NAIVE / KD-ZNS(strict fit, finish on misfit) / lifetime oracle / static allocation, 기호 B_k, τ_sw, τ_r, MOR, MAR, ω, κ, δ. 단위 µs, ms, s, MiB, GiB, bytes per byte. 약어(ZNS, MOR, MAR, WA, XTS, RTL, PS, PL) 첫 사용 시 정의.
 - **초록 품질**: 문제–방법–결과–기여를 한 문단으로. 위 초안 사용.
 - **그림/표 자기설명성**: 캡션에 정책 약어(N/S/F), 시드 수, 구간(95%), 가정(τ_sw=8 µs, zone-bound) 명시.
 - **최종 점검 리스트**: ① 모든 그림/표 본문 인용 ② 참고문헌 첫 인용 순 번호 일치 ③ 컬럼 폭 준수 ④ 기여 명확성 ⑤ 수치가 원고 표와 일치 ⑥ B_k 배수 옆에 미스핏 규칙 표기.
@@ -201,4 +201,4 @@ ZNS SSD는 데이터 배치와 회수를 호스트로 옮긴다. 장치가 테�
 
 <br>
 
-* LLM은 이 지시어를 따라, 이현창 학생의 XLO-ZNS 원고와 이전 연속된 Q&A를 정리하여, IEEE 논문 양식 기준과 본 문서의 구조·레이아웃으로 일관되게 생성하고, 선행 연구 대비 차별성(키 도메인 순도와 퇴역 비용)을 시각적으로 강조하여 논문 생성을 완료한다. 논문 생성 완료 및 품질을 높이기 위해 요구되는 정보가 있다면, LLM은 위 질문 목록부터 학생에게 연속된 Q&A로 가이드한다.
+* LLM은 이 지시어를 따라, 이현창 학생의 KD-ZNS 원고와 이전 연속된 Q&A를 정리하여, IEEE 논문 양식 기준과 본 문서의 구조·레이아웃으로 일관되게 생성하고, 선행 연구 대비 차별성(키 도메인 순도와 퇴역 비용)을 시각적으로 강조하여 논문 생성을 완료한다. 논문 생성 완료 및 품질을 높이기 위해 요구되는 정보가 있다면, LLM은 위 질문 목록부터 학생에게 연속된 Q&A로 가이드한다.

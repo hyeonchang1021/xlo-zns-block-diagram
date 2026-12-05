@@ -1,23 +1,23 @@
-# LLM LaTeX 논문 생성 지시어 — XLO-ZNS 맞춤판
-- Title : LLM LaTeX 논문 생성 지시어 (XLO-ZNS 맞춤판)
+# LLM LaTeX 논문 생성 지시어 — KD-ZNS 맞춤판
+- Title : LLM LaTeX 논문 생성 지시어 (KD-ZNS 맞춤판)
 - Author : Lucas.Cheolmin Han
 - Collaborator : WJ.ZEN
 - Student : 이현창 (Hyeonchang Lee)
 - Date Create : 20261202
 - Date Fixed : 20261205
-- 질문 ID : 20261205claudeXLOZNSQ01 (이 파일 생성) → 01-01 단계에서 확정된 논문 초안의 질문 ID를 입력 자료로 참조
+- 질문 ID : 20261205claudeKDZNSQ01 (이 파일 생성) → 01-01 단계에서 확정된 논문 초안의 질문 ID를 입력 자료로 참조
 - Status : Continue
 ---
 
-# LLM LaTeX 논문 생성 지시어 (최종 파이널 단계용) — XLO-ZNS
+# LLM LaTeX 논문 생성 지시어 (최종 파이널 단계용) — KD-ZNS
 
 ## 목적
-`JNU_01-01_paper_writing_command_prompt_XLO-ZNS.md`로 확정한 XLO-ZNS 논문 초안을 IEEE 표준(IEEEtran) LaTeX 파일로 변환한다.
+`JNU_01-01_paper_writing_command_prompt_KD-ZNS.md`로 확정한 KD-ZNS 논문 초안을 IEEE 표준(IEEEtran) LaTeX 파일로 변환한다.
 01-01 맞춤판의 섹션 매핑·미디어 배치표·핵심 수치 표를 그대로 따르고, IEEE 샘플(AxBMs, 2021) 구조를 준수한다.
 
-## 입력 자료 (XLO-ZNS)
+## 입력 자료 (KD-ZNS)
 - 01-01 단계에서 확정된 IEEE 구조 논문 초안 (영문판 우선)
-- 현재 원고 `XLO-ZNS_이현창.pdf` (2026년 11월판, 31쪽) — 수치 대조 기준
+- 현재 원고 `XLO-ZNS_이현창.pdf`(옛 이름 XLO-ZNS 시절 파일) (2026년 11월판, 31쪽) — 수치 대조 기준
 - 프로젝트의 기존 LaTeX 소스: 영문 `xlo-zns-newsim-2026-11-16.tex`, 국문 `xlo-zns-ko-2026-12-01.tex` — 매크로(`\Bk`, `\tsw`, `\sys`, `\naive`, `\base`)와 TikZ 그림 재사용 가능
 - media_assets: 그림 1~9(+신규 Fig. 10 선택), 표 1~17, 식 (1)~(11)
 - 참고문헌 53편 (첫 인용 순으로 재번호)
@@ -29,7 +29,7 @@
 - 2단 컬럼 자동 레이아웃, 그림/표/수식 폭 강제
 - 영문판 우선 생성 → 확정 후 국문판 별도 `.tex` (XeLaTeX + kotex)
 
-## 고정 섹션 구조 (XLO-ZNS용 IEEEtran 골격)
+## 고정 섹션 구조 (KD-ZNS용 IEEEtran 골격)
 ```latex
 \documentclass[journal]{IEEEtran}   % conference 모드: \documentclass[conference]{IEEEtran}
 \usepackage{graphicx}
@@ -43,12 +43,12 @@
 % --- 원고와 동일한 매크로 (용어 일관성) ---
 \newcommand{\Bk}{B_k}
 \newcommand{\tsw}{\tau_{\mathrm{sw}}}
-\newcommand{\sys}{XLO-ZNS}
+\newcommand{\sys}{KD-ZNS}
 \newcommand{\naive}{\textsc{Secure-Naive}}
 \newcommand{\base}{\textsc{Base-ZNS}}
 
 \begin{document}
-\title{XLO-ZNS: Key-Domain-Aware Zone Placement\\ for Encrypted Zoned Namespace SSDs}
+\title{KD-ZNS: Key-Domain-Aware Zone Placement\\ for Encrypted Zoned Namespace SSDs}
 \author{Hyeonchang~Lee% 학번 230681
 \thanks{H. Lee (student ID 230681) is with the Department of Electronic Communication Engineering, Chonnam National University, Gwangju, Republic of Korea. This work was conducted in the course Basic Microprocessor under the supervision of Prof. Cheolmin Han.}% TODO: 영문 과목명 공식 표기 확인
 }
@@ -189,8 +189,8 @@ Static allocation              & 22  & 100 & 0.00 & 0.00 & 0.09 \\
 \end{table*}
 ```
 - 차별성 문장 템플릿 (원 템플릿의 "previous best FPGA design" 문장 대체):
-  - "Compared to the encryption-oblivious scheduler, XLO-ZNS under finish on misfit reduces key-domain crossings by a factor of 112 and leaves 98.6\% of zones single-class (Table~\ref{tab:operating})."
-  - "When one tenant is retired, nothing is relocated under XLO-ZNS and the last affected zone is reset after 0.09\,s, against 8.16 bytes per byte and 7.50\,s for \naive{} (Table~\ref{tab:retire})."
+  - "Compared to the encryption-oblivious scheduler, KD-ZNS under finish on misfit reduces key-domain crossings by a factor of 112 and leaves 98.6\% of zones single-class (Table~\ref{tab:operating})."
+  - "When one tenant is retired, nothing is relocated under KD-ZNS and the last affected zone is reset after 0.09\,s, against 8.16 bytes per byte and 7.50\,s for \naive{} (Table~\ref{tab:retire})."
   - "With as many open zones as tenants, the capped rule and a static allocation place every batch identically; the rule's own contribution is the case of more tenants than open zones, where with 16 domains in 14 zones it cuts collateral from 16.45 to 1.80 bytes per byte."
 - 최소 1개의 결과 비교 그림: Fig. 9(퇴역 과정) 필수, Fig. 5(τ_sw 스윕) 필수, Fig. 10(순도–WA)은 선택.
 
@@ -216,8 +216,8 @@ Static allocation              & 22  & 100 & 0.00 & 0.00 & 0.09 \\
 
 ## 사용 예시 프롬프트 (학생 → LLM)
 ```
-질문_ID : 20261205claudeXLOZNSQ0n
-첨부한 XLO-ZNS IEEE 구조 초안(질문 ID 20261205claudeXLOZNSQ0m에서 확정)과
+질문_ID : 20261205claudeKDZNSQ0n
+첨부한 KD-ZNS IEEE 구조 초안(질문 ID 20261205claudeKDZNSQ0m에서 확정)과
 원고 PDF를 바탕으로, IEEEtran journal 모드의 완전한 LaTeX 파일을 생성하라.
 
 [확정 초안]
@@ -247,4 +247,4 @@ Static allocation              & 22  & 100 & 0.00 & 0.00 & 0.09 \\
 - [ ] `\appendices` 사용, 부록 A~D + E~H, 용어 정리, 완성도 Class(1~10), SWOT
 - [ ] 컴파일 가능 상태
 
-* LLM은 이 지시어를 따라, 연속된 Q&A와 XLO-ZNS 논문 초안으로부터 IEEE 규격을 준수하는 최종 LaTeX 논문을 생성한다. LLM은 생성된 논문을 검토한 후 보완할 사항이 나타나면, 학생(이현창)에게 연속된 Q&A를 가이드하여 오류 없이 최종 논문을 완성할 수 있도록 한다.
+* LLM은 이 지시어를 따라, 연속된 Q&A와 KD-ZNS 논문 초안으로부터 IEEE 규격을 준수하는 최종 LaTeX 논문을 생성한다. LLM은 생성된 논문을 검토한 후 보완할 사항이 나타나면, 학생(이현창)에게 연속된 Q&A를 가이드하여 오류 없이 최종 논문을 완성할 수 있도록 한다.
