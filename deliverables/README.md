@@ -13,7 +13,7 @@
 | 논문 | [`paper/KD-ZNS_IEEE_ko_tex.zip`](paper/KD-ZNS_IEEE_ko_tex.zip) | 국문 LaTeX 소스 — XeLaTeX + xetexko | 903 KB |
 | 카탈로그 | [`catalog/KD-ZNS_catalog_A3.pdf`](catalog/KD-ZNS_catalog_A3.pdf) | A3 기술 카드 (인쇄용) — 297 × 420 mm | 393 KB |
 | 카탈로그 | [`catalog/KD-ZNS_catalog_A3.png`](catalog/KD-ZNS_catalog_A3.png) | A3 기술 카드 (웹용) — 2246 × 3174 px | 759 KB |
-| 영상 | [`video/KD-ZNS_explainer_16x9.mp4`](video/KD-ZNS_explainer_16x9.mp4) | 설명 영상 — 87.1초 · 1920×1080 · 나레이션·자막 | 5.2 MB |
+| 영상 | [`video/KD-ZNS_explainer_16x9.mp4`](video/KD-ZNS_explainer_16x9.mp4) | 설명 영상 — 86.2초 · 1920×1080 · 나레이션·자막 | 5.2 MB |
 | 영상 | [`video/KD-ZNS_short_9x16.mp4`](video/KD-ZNS_short_9x16.mp4) | 숏폼 — 15초 · 1080×1920 · 나레이션 | 1.9 MB |
 | 지시어 | [`prompts/JNU_01-01_paper_writing_command_prompt_KD-ZNS.md`](prompts/JNU_01-01_paper_writing_command_prompt_KD-ZNS.md) | 01-01 논문 작성 맞춤판 | 26 KB |
 | 지시어 | [`prompts/JNU_01-02_paper_latex_conversion_command_prompt_KD-ZNS.md`](prompts/JNU_01-02_paper_latex_conversion_command_prompt_KD-ZNS.md) | 01-02 LaTeX 변환 맞춤판 | 14 KB |
