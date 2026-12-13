@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="구글 Pixel 라인업 전망: 점유율, 라인업, 칩, AI, 2027년 시장 전망. 13장 웹 프레젠테이션. 스크롤·방향키·스페이스로 넘깁니다.">
+<style>html{-webkit-text-size-adjust:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Pixel 라인업 전망 2024–2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&family=Kaushan+Script&display=swap">
+<style>
+/* Layout: a cinematic scroll reel. One full-screen section per slide, headline left / evidence right,
+   a fixed site-style nav, one red accent, condensed display type, sections replay their entrance when reached. */
+:root {
+  color-scheme: dark;
+  --ink: #0B0B0C;          /* stage */
+  --panel: #141416;        /* raised surface */
+  --line: #26262B;         /* hairlines, tracks */
+  --text: #EEEDEB;         /* primary ink */
+  --muted: #8C8B93;        /* secondary ink */
+  --red: #E8302F;          /* the one accent; also the Pixel series */
+  --red-deep: #6E1214;     /* red card shadow end */
+  --context: #7A7A82;      /* prior-work series, deliberately neutral */
+  --display: "Anton", "Black Han Sans", "Arial Narrow", Impact, sans-serif;
+  --display-ko: "Black Han Sans", "Anton", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --script: "Kaushan Script", "Brush Script MT", cursive;
+  --ease: cubic-bezier(.16,.84,.24,1);
+  --navh: 64px;
+}
+html { scroll-snap-type: y proximity; scroll-behavior: auto; background: var(--ink); }
+body {
+  background: var(--ink); color: var(--text); font-family: var(--body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  overflow-x: hidden; -webkit-font-smoothing: antialiased;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--ink); }
+body::after { /* film grain */
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 40; opacity: .07; mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+::selection { background: var(--red); color: var(--text); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 2px; }
+
+/* ---------- nav ---------- */
+.nav {
+  position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 50;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: linear-gradient(var(--ink) 55%, rgba(11,11,12,0));
+}
+.nav-in { max-width: 1440px; margin: 0 auto; height: var(--navh); display: flex; align-items: center; gap: 24px; padding-inline: clamp(0px, 3vw, 40px); }
+.logo { font-family: var(--display); font-size: 22px; letter-spacing: .02em; text-decoration: none; display: flex; align-items: center; gap: 6px; }
+.logo i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); display: inline-block; transform: translateY(-1px); }
+.links { display: flex; gap: 22px; margin-left: auto; font-size: 13px; color: var(--muted); }
+.links a { text-decoration: none; padding: 4px 0; transition: color .2s; }
+.links a:hover, .links a.on { color: var(--text); }
+.links a.on { box-shadow: 0 2px 0 var(--red); }
+.count { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .08em; font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
+.count b { color: var(--text); font-weight: 500; }
+.fs { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.fs:hover { border-color: var(--red); }
+.progress { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--line); opacity: .6; }
+.progress i { display: block; height: 100%; width: 0; background: var(--red); transition: width .4s var(--ease); }
+
+/* ---------- slide frame ---------- */
+main { overflow-x: clip; }
+.slide { position: relative; min-height: 100svh; scroll-snap-align: start; display: flex; align-items: center; padding-block: calc(var(--navh) + 28px) 48px; }
+.wrap { position: relative; width: 100%; max-width: 1440px; margin: 0 auto; padding-inline: clamp(0px, 3vw, 40px); }
+.kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; margin: 0 0 18px; }
+.kicker b { color: var(--red); font-weight: 700; }
+.hl { font-family: var(--display-ko); font-weight: 400; font-size: clamp(34px, 3.5vw, 62px); line-height: 1.06; letter-spacing: -.005em; margin: 0 0 28px; text-wrap: balance; }
+.hl .ln { display: block; overflow: hidden; padding-block: .05em .07em; }
+.hl .ln > span { display: inline-block; }
+.red { color: var(--red); }
+.lede { color: var(--muted); max-width: 46ch; margin: 0; font-size: 15.5px; }
+.lede strong { color: var(--text); font-weight: 500; }
+.src { position: absolute; left: clamp(0px, 3vw, 40px); right: clamp(0px, 3vw, 40px); bottom: -34px; font-size: 11.5px; color: var(--muted); opacity: .8; line-height: 1.5; }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 88px); align-items: start; }
+.big { font-family: var(--display); font-size: clamp(64px, 8vw, 132px); line-height: .92; letter-spacing: .005em; margin: 8px 0 6px; font-variant-numeric: tabular-nums; }
+.big small { font-size: .45em; }
+.big-cap { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; color: var(--muted); margin: 0 0 22px; }
+.stats2 { display: flex; gap: 40px; flex-wrap: wrap; margin-bottom: 22px; }
+.stats2 .big { font-size: clamp(56px, 6vw, 104px); }
+
+/* ---------- bar chart ---------- */
+.chart { min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 12.5px; color: var(--muted); margin: 6px 0 22px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+.sw.x { background: var(--red); } .sw.p { background: var(--context); }
+.sw.w { background: repeating-linear-gradient(135deg, var(--red) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1.5px var(--red); }
+.grp { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; display: flex; align-items: center; gap: 12px; }
+.grp::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.rows { display: grid; gap: 4px; }
+.row { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr) minmax(0, 150px); align-items: center; gap: 18px; padding: 9px 0; border-bottom: 1px solid rgba(38,38,43,.6); cursor: default; }
+.row:hover { background: linear-gradient(90deg, rgba(232,48,47,.06), transparent 70%); }
+.who { min-width: 0; }
+.who b { display: block; font-weight: 500; font-size: 15px; line-height: 1.3; }
+.who b.me { color: var(--text); }
+.who b.me::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--red); border-radius: 50%; margin-right: 8px; transform: translateY(-2px); }
+.who small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.track { position: relative; height: 14px; }
+.track .zero { position: absolute; top: -8px; bottom: -8px; width: 1px; background: var(--muted); opacity: .5; }
+.bar { position: absolute; top: 0; height: 14px; }
+.bar.pos { border-radius: 0 4px 4px 0; transform-origin: left center; }
+.bar.neg { border-radius: 4px 0 0 4px; transform-origin: right center; }
+.bar.x { background: var(--red); }
+.bar.p { background: var(--context); }
+.bar.w { background: repeating-linear-gradient(135deg, var(--red) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--red); }
+.val { font-family: var(--display); font-size: 21px; letter-spacing: .01em; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.val em { font-style: normal; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; color: var(--red); border: 1px solid var(--red); border-radius: 999px; padding: 2px 7px; margin-right: 8px; vertical-align: 3px; }
+.axis { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr) minmax(0, 150px); gap: 18px; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; margin-top: 10px; }
+.axis .ax { display: flex; justify-content: space-between; }
+
+/* ---------- hero ---------- */
+#intro .wrap { min-height: calc(100svh - var(--navh) - 76px); display: flex; flex-direction: column; justify-content: center; }
+.giant {
+  position: absolute; left: 50%; top: 4%; transform: translateX(-50%); z-index: 0; pointer-events: none;
+  font-family: var(--display); font-size: clamp(56px, 17.6vw, 300px); line-height: .86; letter-spacing: -.005em; white-space: nowrap; color: var(--red);
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, rgba(0,0,0,.18) 92%); mask-image: linear-gradient(180deg, #000 30%, rgba(0,0,0,.18) 92%);
+}
+.hero { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) auto minmax(0, .8fr); gap: clamp(24px, 4vw, 72px); align-items: end; margin-top: clamp(80px, 13vw, 210px); }
+.hello { font-family: var(--script); font-size: clamp(30px, 3vw, 46px); line-height: 1; margin: 0 0 4px; transform: rotate(-4deg); transform-origin: left bottom; display: inline-block; }
+.name { font-family: var(--display); font-size: clamp(64px, 8.2vw, 140px); line-height: .9; margin: 0; letter-spacing: .005em; }
+.role { font-family: var(--display); color: var(--red); font-size: clamp(18px, 1.6vw, 26px); line-height: 1.1; letter-spacing: .03em; margin: 14px 0 14px; }
+.hero .lede { font-size: 15px; max-width: 40ch; }
+.cta { display: inline-flex; align-items: center; gap: 12px; margin-top: 22px; background: var(--red); color: var(--text); text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 18px; border-radius: 2px; }
+.cta:hover { background: #c9201f; }
+.zones { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.zcols { display: flex; gap: 6px; height: clamp(200px, 26vw, 330px); align-items: flex-end; }
+.zcol { width: clamp(9px, 1vw, 15px); height: 100%; background: var(--panel); border-radius: 3px; position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.zcol i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 3px 3px 0 0; transform-origin: bottom; }
+.zcap { font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: .12em; text-align: center; }
+.hstats { display: grid; gap: 18px; justify-items: end; text-align: right; }
+.hstat .n { font-family: var(--display); font-size: clamp(36px, 3.6vw, 60px); line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; }
+.hstat .t { font-size: 12.5px; color: var(--muted); }
+.byline { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 40px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); letter-spacing: .08em; }
+
+/* ---------- rules (timeline) ---------- */
+.tl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 44px; border-top: 1px solid var(--line); }
+.tl > div { position: relative; padding: 30px 28px 6px 0; }
+.tl > div::before { content: ""; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; background: var(--red); border-radius: 50%; }
+.tl .k { font-family: var(--display); color: var(--red); font-size: 44px; line-height: 1; }
+.tl h3 { font-family: var(--display-ko); font-weight: 400; font-size: 26px; margin: 12px 0 14px; line-height: 1.2; }
+.tl p { margin: 0 0 10px; font-size: 14.5px; color: var(--muted); max-width: 38ch; }
+.tl p b { color: var(--text); font-weight: 500; display: block; font-size: 11px; font-family: var(--mono); letter-spacing: .1em; margin-bottom: 2px; }
+.tl p.me b { color: var(--red); }
+.tl p.me { color: var(--text); }
+
+/* ---------- util: other weight class ---------- */
+.heavy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+.heavy div { border-top: 1px solid var(--line); padding-top: 12px; }
+.heavy .n { font-family: var(--display); font-size: clamp(30px, 3vw, 46px); line-height: 1; }
+.heavy .t { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+/* ---------- reset: unmeasured axes ---------- */
+.journey { position: relative; padding-left: 30px; display: grid; gap: 26px; }
+.journey::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: var(--red); transform-origin: top; }
+.journey > div { position: relative; }
+.journey > div::before { content: ""; position: absolute; left: -30px; top: 8px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); box-shadow: inset 0 0 0 2px var(--red); }
+.journey .lab { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--muted); }
+.journey .n { font-family: var(--display); font-size: clamp(40px, 4vw, 64px); line-height: 1; margin: 4px 0; }
+.journey .t { font-size: 14px; color: var(--muted); max-width: 44ch; }
+
+/* ---------- crypto ---------- */
+.tracks { display: grid; gap: 26px; }
+.trk-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.trk-head b { font-weight: 500; font-size: 17px; }
+.trk-head .pct { font-family: var(--display); font-size: clamp(34px, 3.4vw, 54px); line-height: 1; font-variant-numeric: tabular-nums; }
+.trk-sub { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin: 2px 0 10px; letter-spacing: .03em; }
+.trk { height: 14px; background: var(--line); border-radius: 4px; position: relative; overflow: hidden; }
+.trk i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--red); border-radius: 4px; transform-origin: left; }
+.redcard {
+  position: relative; border-radius: 6px; padding: clamp(24px, 3vw, 40px); overflow: hidden;
+  background: linear-gradient(155deg, #B71F20 0%, #8C1617 45%, var(--red-deep) 100%);
+  box-shadow: 0 30px 80px rgba(232,48,47,.18);
+}
+.redcard .sig { font-family: var(--script); font-size: clamp(34px, 3.2vw, 50px); line-height: 1; margin: 0 0 22px; transform: rotate(-4deg); display: inline-block; }
+.redcard .lab { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: rgba(255,235,232,.75); text-transform: uppercase; }
+.redcard .n { font-family: var(--display); font-size: clamp(48px, 4.6vw, 76px); line-height: 1; margin: 6px 0 4px; }
+.redcard .t { font-size: 13.5px; color: rgba(255,240,238,.85); max-width: 40ch; }
+.redcard hr { border: 0; border-top: 1px solid rgba(255,255,255,.22); margin: 22px 0; }
+.redcard .foot { font-size: 14.5px; font-weight: 500; }
+
+/* ---------- new axis ---------- */
+.laurel { display: flex; align-items: center; gap: 4px; margin: 4px 0 4px -8px; }
+.laurel svg { width: clamp(46px, 4.4vw, 70px); height: auto; flex: none; }
+.laurel .big { margin: 0; color: var(--text); }
+.kb { display: grid; gap: 12px; margin: 18px 0 20px; max-width: 520px; }
+.kb .row { grid-template-columns: minmax(0, 120px) minmax(0, 1fr) minmax(0, 80px); padding: 4px 0; border: 0; }
+.plot { background: var(--panel); border-radius: 6px; padding: clamp(18px, 2.4vw, 32px); box-shadow: inset 0 0 0 1px var(--line); }
+.plot h4 { margin: 0 0 4px; font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+.plot svg { width: 100%; height: auto; display: block; overflow: visible; }
+.plot .note { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
+.gridl { stroke: var(--line); stroke-width: 1; }
+.tick { fill: var(--muted); font-family: var(--mono); font-size: 12px; }
+.lab-l { fill: var(--text); font-family: var(--body); font-size: 13px; font-weight: 500; }
+.ln-p { stroke: var(--context); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ln-x { stroke: var(--red); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.pt { stroke: var(--panel); stroke-width: 2; }
+.hit { fill: transparent; cursor: default; }
+
+/* ---------- summary ---------- */
+.sumhl { font-family: var(--display-ko); font-size: clamp(38px, 5vw, 86px); line-height: 1.04; margin: 0 0 40px; font-weight: 400; text-wrap: balance; }
+.sumhl .ln { display: block; overflow: hidden; padding-block: .05em .07em; }
+.sumhl .ln > span { display: inline-block; }
+.sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.1fr); gap: clamp(20px, 2.6vw, 40px); align-items: stretch; }
+.col h3 { font-family: var(--mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; color: var(--muted); font-weight: 500; }
+.col h3::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--muted)); }
+.col ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.col li { border-top: 1px solid var(--line); padding: 14px 0; }
+.col li b { display: block; font-family: var(--display); font-size: clamp(24px, 2.2vw, 34px); font-weight: 400; line-height: 1.05; letter-spacing: .01em; }
+.col li span { font-size: 12.5px; color: var(--muted); }
+.next .n { font-family: var(--display); font-size: clamp(40px, 3.8vw, 64px); line-height: .95; margin: 2px 0 14px; }
+
+/* ---------- tooltip & fx ---------- */
+#tip { position: fixed; z-index: 70; pointer-events: none; max-width: 280px; background: #1C1C1F; color: var(--text); font-size: 12.5px; line-height: 1.45; padding: 9px 11px; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.5), inset 0 0 0 1px var(--line); opacity: 0; transition: opacity .12s; }
+#tip.on { opacity: 1; }
+#fx { position: fixed; inset: 0; pointer-events: none; z-index: 45; }
+.hint { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--muted); }
+
+/* ---------- entrance motion (only while a section plays; content is fully visible at rest) ---------- */
+@keyframes rise { from { transform: translateY(112%); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(22px); } }
+@keyframes growX { from { transform: scaleX(0); } }
+@keyframes growY { from { transform: scaleY(0); } }
+@keyframes giant { from { opacity: 0; transform: translate(-50%, 9%); letter-spacing: .06em; } }
+@keyframes draw { from { stroke-dashoffset: var(--len); } }
+@keyframes pop { from { opacity: 0; transform: scale(.4); } }
+.play .ln > span { animation: rise 1s var(--ease) both; animation-delay: calc(140ms + var(--i, 0) * 110ms); }
+.play .fx-up { animation: fadeUp .9s var(--ease) both; animation-delay: var(--d, .35s); }
+.play .bar, .play .trk i { animation: growX 1.1s var(--ease) both; animation-delay: calc(.45s + var(--i, 0) * 70ms); }
+.play .zcol i { animation: growY 1.2s var(--ease) both; animation-delay: calc(.5s + var(--i, 0) * 55ms); }
+.play .giant { animation: giant 1.5s var(--ease) both; }
+.play .journey::before { animation: growY 1.3s var(--ease) both .35s; }
+.play .draw { stroke-dasharray: var(--len); animation: draw 1.6s var(--ease) both .55s; }
+.play .pt { animation: pop .5s var(--ease) both; animation-delay: calc(1.2s + var(--i, 0) * 80ms); transform-box: fill-box; transform-origin: center; }
+.play .hello { animation: fadeUp .9s var(--ease) both .1s; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  .links { display: none; }
+  .count { margin-left: auto; }
+  .sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  :root { --navh: 56px; }
+  .fs { display: none; }
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .hero { grid-template-columns: minmax(0, 1fr); align-items: start; margin-top: 30vw; }
+  .zones { order: 3; align-items: flex-start; }
+  .hstats { justify-items: start; text-align: left; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tl { grid-template-columns: minmax(0, 1fr); }
+  .heavy { grid-template-columns: minmax(0, 1fr); }
+  .src { position: static; margin-top: 28px; }
+  .slide { padding-block: calc(var(--navh) + 24px) 40px; }
+}
+@media (max-width: 560px) {
+  .row, .axis { grid-template-columns: minmax(0, 1fr) minmax(0, 96px); gap: 6px 12px; }
+  .row .track, .axis .ax { grid-column: 1 / -1; grid-row: 2; }
+  .axis span:first-child, .axis span:last-child { display: none; }
+  .val { font-size: 18px; }
+  .val em { display: none; }
+  .sum { grid-template-columns: minmax(0, 1fr); }
+  .hstats { grid-template-columns: minmax(0, 1fr); }
+  .kb .row { grid-template-columns: minmax(0, 1fr) minmax(0, 80px); }
+}
+/* "calm" = the viewer's system asks for reduced motion and they have not switched motion back on */
+html.calm *, html.calm *::before, html.calm *::after { animation: none !important; transition: none !important; }
+html.calm #fx { display: none; }
+.mo { border-color: var(--red); }
+@media (max-width: 900px) { .fs.mo { display: inline-block; } }
+</style>
+<style>
+/* additions for this deck, built from the same tokens */
+.olist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(28px, 4vw, 72px); margin-top: 34px; }
+.olist div { display: grid; grid-template-columns: minmax(0, 120px) minmax(0, 1fr); gap: 16px; border-top: 1px solid var(--line); padding: 13px 0; }
+.olist b { font-family: var(--mono); font-size: 11.5px; letter-spacing: .12em; color: var(--red); font-weight: 500; padding-top: 3px; }
+.olist span { font-size: 15px; color: var(--text); line-height: 1.5; }
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-top: 30px; }
+.flow > div { position: relative; background: var(--panel); border-radius: 6px; padding: 18px 18px 20px; box-shadow: inset 0 0 0 1px var(--line); }
+.flow > div:not(:last-child)::after { content: "→"; position: absolute; right: -13px; top: 50%; transform: translateY(-50%); color: var(--muted); font-family: var(--mono); font-size: 13px; z-index: 1; }
+.flow .lab { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--muted); }
+.flow b { display: block; font-family: var(--display-ko); font-weight: 400; font-size: 22px; line-height: 1.2; margin: 6px 0 8px; }
+.flow p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.flow .me { background: linear-gradient(155deg, #B71F20 0%, #8C1617 45%, var(--red-deep) 100%); box-shadow: 0 30px 80px rgba(232,48,47,.18); }
+.flow .me .lab, .flow .me p { color: rgba(255,235,232,.85); }
+.tl.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mosaic { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+.mosaic h4 { margin: 0 0 10px; }
+.mosaic h4.me { color: var(--red); }
+.mosaic svg { width: 100%; height: auto; display: block; }
+.mosaic .nums { display: flex; gap: 26px; margin-top: 14px; }
+.mosaic .nums .n { font-family: var(--display); font-size: clamp(30px, 2.8vw, 46px); line-height: 1; }
+.mosaic .nums .t { font-size: 12px; color: var(--muted); }
+.fig-dark { display: block; width: 100%; height: auto; border-radius: 4px; filter: invert(.93) hue-rotate(180deg) contrast(1.05); }
+.rule { display: grid; gap: 0; margin: 20px 0 6px; max-width: 520px; }
+.rule div { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: baseline; border-top: 1px solid var(--line); padding: 10px 0; }
+.rule .k { font-family: var(--display); color: var(--red); font-size: 28px; line-height: 1; }
+.rule span { font-size: 15.5px; }
+@media (max-width: 1100px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } .flow > div::after { display: none; } .tl.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .olist, .mosaic { grid-template-columns: minmax(0, 1fr); } .tl.four { grid-template-columns: minmax(0, 1fr); } }
+
+.slide > .wrap { min-width: 0; }
+.cal-wrap { overflow-x: auto; margin-top: 30px; }
+.cal { display: grid; grid-template-columns: 96px repeat(12, minmax(0, 1fr)); min-width: 760px; border-top: 1px solid var(--line); }
+.cal > div { position: relative; border-bottom: 1px solid var(--line); min-height: 50px; }
+.cal .mh { min-height: 0; padding: 8px 0; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--muted); border-bottom: 0; }
+.cal .y { display: flex; align-items: center; font-family: var(--display); font-size: 26px; }
+.cal .y small { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--muted); margin-left: 8px; }
+.cal .ev { position: absolute; left: 3px; top: 8px; z-index: 1; white-space: nowrap; font-size: 13px; font-weight: 500; padding: 8px 12px; border-radius: 4px; line-height: 1.2; }
+.cal .ev.f { background: var(--red); color: var(--text); }
+.cal .ev.a { background: #EEEDEB; color: var(--ink); }
+.cal .ev.r { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--muted); border-style: dashed; }
+.cal .ev.r.f { box-shadow: inset 0 0 0 1.5px var(--red); color: var(--red); background: repeating-linear-gradient(135deg, rgba(232,48,47,.14) 0 2px, transparent 2px 6px); }
+.cal .ev.r.a { box-shadow: inset 0 0 0 1.5px #EEEDEB; color: #EEEDEB; background: repeating-linear-gradient(135deg, rgba(238,237,235,.12) 0 2px, transparent 2px 6px); }
+.tag { display: inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; color: var(--red); border: 1px solid var(--red); border-radius: 999px; padding: 2px 8px; vertical-align: 4px; margin-left: 10px; }
+.tag.g { color: var(--muted); border-color: var(--muted); }
+.heavy.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sum .col li b { font-family: var(--display-ko); font-size: clamp(22px, 1.9vw, 30px); }
+@media (max-width: 1100px) { .heavy.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .heavy, .heavy.four { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="슬라이드">
+  <div class="nav-in">
+    <a class="logo" href="#intro">PIXEL<i></i></a>
+    <div class="links">
+      <a href="#outline">개요</a><a href="#world">세계</a><a href="#us">미국</a><a href="#japan">일본</a><a href="#lineup">라인업</a><a href="#price">가격</a><a href="#chip">칩</a><a href="#ai">AI</a><a href="#market">시장</a><a href="#evidence">근거</a><a href="#synthesis">종합</a><a href="#limits">한계</a>
+    </div>
+    <span class="count" id="count"><b>01</b> / 13</span>
+    <button class="fs mo" id="mo" type="button" hidden>모션 켜기</button>
+    <button class="fs" id="fs" type="button">전체화면</button>
+  </div>
+  <div class="progress"><i id="prog"></i></div>
+</nav>
+
+<main>
+
+<!-- 01 HERO -->
+<section class="slide" id="intro" aria-label="표지">
+  <div class="wrap">
+    <div class="giant" aria-hidden="true">OUTLOOK</div>
+    <div class="hero">
+      <div>
+        <span class="hello">Hello, this is</span>
+        <h1 class="name">PIXEL.</h1>
+        <p class="role">GOOGLE PIXEL LINEUP<br>OUTLOOK 2024–2027</p>
+        <p class="lede">구글 Pixel 라인업의 <strong>시장·제품·칩·AI, 그리고 2027년 전망.</strong> 조사기관과 구글의 공개 자료로 정리했습니다.</p>
+        <a class="cta" href="#outline">발표 시작 <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="zones fx-up" style="--d:.3s" aria-label="미국 Pixel 출하 점유율 2025년 1분기부터 2026년 3분기까지 7개 분기. 3분기에만 높다" data-tip="Counterpoint 미국 출하 점유율: 2025 Q1 2% · Q2 2% · Q3 7% · Q4 3% · 2026 Q1 3% · Q2 3% · Q3 6%. 빨간 막대 = 새 플래그십이 나온 3분기.">
+        <div class="zcols" id="zcols"></div>
+        <figcaption class="zcap">US SHARE · 25Q1 → 26Q3</figcaption>
+      </figure>
+      <div class="hstats">
+        <div class="hstat fx-up" style="--d:.55s"><div class="n">+<span class="cnt" data-to="25">25</span>%</div><div class="t">2025년 Pixel 출하 증가 · Counterpoint</div></div>
+        <div class="hstat fx-up" style="--d:.7s"><div class="n">~<span class="cnt" data-to="1.1" data-dec="1">1.1</span>%</div><div class="t">세계 점유율 2026 Q2 · IDC</div></div>
+        <div class="hstat fx-up" style="--d:.85s"><div class="n">−<span class="cnt" data-to="12.6" data-dec="1">12.6</span>%</div><div class="t">2027년 세계 시장 전망 · IDC</div></div>
+      </div>
+    </div>
+    <div class="byline"><span>이현창 · 230681 · 전남대학교 전자통신공학과 · 2026.12</span><span class="hint">↓ 스크롤 · 방향키 · 스페이스</span></div>
+  </div>
+</section>
+
+<!-- 02 OUTLINE -->
+<section class="slide" id="outline" aria-label="발표 개요">
+  <div class="wrap">
+    <p class="kicker"><b>00</b> / Outline</p>
+    <h2 class="hl" style="font-size:clamp(38px,5vw,86px)"><span class="ln" style="--i:0"><span>발표</span></span><span class="ln" style="--i:1"><span class="red">개요.</span></span></h2>
+    <div class="olist"><div style="display:block;border:0;padding:0"><div class="fx-up" style="--d:0.40s"><b>시장 · 세계</b><span>점유율 1% 안팎, 그래도 커지는 브랜드</span></div><div class="fx-up" style="--d:0.45s"><b>시장 · 미국</b><span>새 플래그십이 나오는 3분기에만 뛰는 점유율</span></div><div class="fx-up" style="--d:0.50s"><b>시장 · 일본</b><span>저가형 a 시리즈가 만든 2위</span></div><div class="fx-up" style="--d:0.55s"><b>라인업</b><span>8월 플래그십 4종 + 봄 a 시리즈 1종</span></div><div class="fx-up" style="--d:0.60s"><b>가격</b><span>a는 499달러 그대로, 플래그십은 2026년 첫 인상</span></div></div><div style="display:block;border:0;padding:0"><div class="fx-up" style="--d:0.65s"><b>칩</b><span>삼성에서 TSMC·MediaTek으로</span></div><div class="fx-up" style="--d:0.70s"><b>AI</b><span>Gemini Live → Magic Cue → Gemini Intelligence</span></div><div class="fx-up" style="--d:0.75s"><b>시장 전망</b><span>IDC: 2026·2027년 두 해 연속 두 자릿수 감소</span></div><div class="fx-up" style="--d:0.80s"><b>Pixel 전망</b><span>긍정 근거와 부정 근거, 그리고 추정</span></div><div class="fx-up" style="--d:0.85s"><b>한계</b><span>찾지 못한 수치와 기관마다 엇갈린 수치</span></div></div></div>
+    <p class="src" style="position:static;margin-top:30px">기간 2024–2026년 실적 + 2027년 전망 · 자료 조회일 2026-12-14 · 공식 발표와 루머는 따로 표시합니다.</p>
+  </div>
+</section>
+
+<!-- 03 WORLD -->
+<section class="slide" id="world" aria-label="세계 시장">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="kicker"><b>01</b> / Market · World</p>
+        <h2 class="hl"><span class="ln" style="--i:0"><span>세계 점유율 1% 안팎,</span></span><span class="ln" style="--i:1"><span class="red">그래도 커지는 브랜드.</span></span></h2>
+        <div class="laurel fx-up" style="--d:.35s"><svg class="lf" viewBox="0 0 60 120" aria-hidden="true"></svg><div class="big">+<span class="cnt" data-to="25">25</span>%</div><svg class="lf flip" viewBox="0 0 60 120" aria-hidden="true"></svg></div>
+        <p class="big-cap">PIXEL SHIPMENTS 2025 · COUNTERPOINT</p>
+        <p class="lede fx-up" style="--d:.6s">IDC는 2025 Q2부터 2026 Q2까지 다섯 분기 동안 Pixel 세계 점유율을 <strong>1.0~1.3%</strong>로 집계했다. 작지만, 시장이 줄어든 2026년 상반기에도 출하가 늘었다. 2024년 4분기에는 역대 4분기 최대 출하를 기록했다(TechInsights).</p>
+      </div>
+      <div class="chart">
+        <div class="legend"><span><i class="sw x"></i>Pixel</span><span><i class="sw p"></i>세계 스마트폰 시장 전체</span></div>
+        <div class="grp">출하 증감률 · 전년 대비</div>
+        <div class="rows" data-scale="-15,30"><div class="row" data-tip="2024년 세계 스마트폰 12.4억 대, +6.4% (IDC)."><div class="who"><b>시장 전체</b><small>2024 · IDC</small></div><div class="track"><i class="bar p" data-v="6.4" style="--i:0"></i></div><div class="val">+6.4%</div></div><div class="row" data-tip="2025년 세계 스마트폰 12.6억 대, +1.9% (IDC)."><div class="who"><b>시장 전체</b><small>2025 · IDC</small></div><div class="track"><i class="bar p" data-v="1.9" style="--i:1"></i></div><div class="val">+1.9%</div></div><div class="row" data-tip="Pixel 9·10 시리즈. Counterpoint (9to5Google 인용)."><div class="who"><b class="me">Pixel</b><small>2025 연간</small></div><div class="track"><i class="bar x" data-v="25" style="--i:2"></i></div><div class="val">+25%</div></div><div class="row" data-tip="Counterpoint (9to5Google 인용)."><div class="who"><b class="me">Pixel</b><small>2026 Q1</small></div><div class="track"><i class="bar x" data-v="14" style="--i:3"></i></div><div class="val">+14%</div></div><div class="row" data-tip="Pixel 10·10a. Counterpoint (HelenTech 인용)."><div class="who"><b class="me">Pixel</b><small>2026 Q2</small></div><div class="track"><i class="bar x" data-v="16" style="--i:4"></i></div><div class="val">+16%</div></div><div class="row" data-tip="2분기 기준 2013년 이후 최저 (Counterpoint, HelenTech 인용)."><div class="who"><b>시장 전체</b><small>2026 Q2 · Counterpoint</small></div><div class="track"><i class="bar p" data-v="-11" style="--i:5"></i></div><div class="val">−11%</div></div></div>
+      </div>
+    </div>
+    <p class="src">Pixel 증감률: Counterpoint(기사 인용). 시장 전체 2024·2025: IDC, 2026 Q2: Counterpoint. 점유율·증감률은 조사기관의 출하(sell-in) 추정치이며 구글은 판매량을 공개하지 않음. Pixel 연간 출하 대수와 2024년 증감률은 찾지 못함.</p>
+  </div>
+</section>
+
+<!-- 04 US -->
+<section class="slide" id="us" aria-label="미국 시장">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="kicker"><b>02</b> / Market · US</p>
+        <h2 class="hl"><span class="ln" style="--i:0"><span>미국에서는</span></span><span class="ln" style="--i:1"><span class="red">출시 분기에만 뛴다.</span></span></h2>
+        <div class="stats2 fx-up" style="--d:.4s">
+          <div><div class="big red"><span class="cnt" data-to="7">7</span><small>%</small></div><p class="big-cap">2025 Q3 · Pixel 10 출시</p></div>
+          <div><div class="big red"><span class="cnt" data-to="6">6</span><small>%</small></div><p class="big-cap">2026 Q3 · Pixel 11 출시</p></div>
+        </div>
+        <p class="lede fx-up" style="--d:.55s">출시 다음 분기에는 다시 3%로 돌아온다. 2026 Q3에는 미국 시장 전체가 전년보다 9% 줄었고, <strong>Pixel 11 출하는 Pixel 10보다 적었으며 값은 올랐다.</strong> 2024 Q3의 4%가 당시 3분기 최고 기록이었다는 보도가 있다.</p>
+      </div>
+      <div class="chart">
+        <div class="legend"><span><i class="sw x"></i>새 플래그십 출시 분기</span><span><i class="sw p"></i>그 밖의 분기</span></div>
+        <div class="grp">Google 미국 출하 점유율 · Counterpoint</div>
+        <div class="rows" data-scale="0,8"><div class="row" data-tip="Counterpoint 미국 출하 점유율 2025 Q1: 2%."><div class="who"><b>2025 Q1</b></div><div class="track"><i class="bar p" data-v="2" style="--i:0"></i></div><div class="val">2%</div></div><div class="row" data-tip="Counterpoint 미국 출하 점유율 2025 Q2: 2%."><div class="who"><b>2025 Q2</b></div><div class="track"><i class="bar p" data-v="2" style="--i:1"></i></div><div class="val">2%</div></div><div class="row" data-tip="Counterpoint 미국 출하 점유율 2025 Q3: 7%."><div class="who"><b class="me">2025 Q3</b><small>Pixel 10 출시</small></div><div class="track"><i class="bar x" data-v="7" style="--i:2"></i></div><div class="val">7%</div></div><div class="row" data-tip="Counterpoint 미국 출하 점유율 2025 Q4: 3%."><div class="who"><b>2025 Q4</b></div><div class="track"><i class="bar p" data-v="3" style="--i:3"></i></div><div class="val">3%</div></div><div class="row" data-tip="Counterpoint 미국 출하 점유율 2026 Q1: 3%."><div class="who"><b>2026 Q1</b></div><div class="track"><i class="bar p" data-v="3" style="--i:4"></i></div><div class="val">3%</div></div><div class="row" data-tip="Counterpoint 미국 출하 점유율 2026 Q2: 3%."><div class="who"><b>2026 Q2</b></div><div class="track"><i class="bar p" data-v="3" style="--i:5"></i></div><div class="val">3%</div></div><div class="row" data-tip="Counterpoint 미국 출하 점유율 2026 Q3: 6%."><div class="who"><b class="me">2026 Q3</b><small>Pixel 11 출시</small></div><div class="track"><i class="bar x" data-v="6" style="--i:6"></i></div><div class="val">6%</div></div></div>
+        <p class="note" style="margin-top:16px">같은 2025 Q2를 Canalys는 <b>3%</b>(약 80만 대, 4위)로 집계해 Counterpoint 2%와 1%p 다르다. 기관마다 집계 방식이 다르다.</p>
+      </div>
+    </div>
+    <p class="src">Counterpoint Research 미국 출하 점유율 표(2026-12-14 조회), Canalys(9to5Google 인용), 2024 Q3: Android Authority. 2024년 분기 값은 Counterpoint 표에 Google 행이 없어 찾지 못함.</p>
+  </div>
+</section>
+
+<!-- 05 JAPAN -->
+<section class="slide" id="japan" aria-label="일본 시장">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="kicker"><b>03</b> / Market · Japan</p>
+        <h2 class="hl"><span class="ln" style="--i:0"><span>일본은</span></span><span class="ln" style="--i:1"><span class="red">a 시리즈로 2위.</span></span></h2>
+        <div class="journey" style="margin-bottom:40px">
+          <div class="fx-up" style="--d:.45s"><div class="lab">2026.02 · COUNTERPOINT</div><div class="n red">2위</div><div class="t">Pixel 9a를 앞세워 삼성을 넘어섬</div></div>
+          <div class="fx-up" style="--d:.6s"><div class="lab">2026 Q2 · COUNTERPOINT</div><div class="n">7%</div><div class="t">Pixel 10a의 판매 비중. 모델 3위 (iPhone 17·17e 다음)</div></div>
+        </div>
+      </div>
+      <div class="chart">
+        <div class="legend"><span><i class="sw p"></i>연간</span><span><i class="sw x"></i>분기</span></div>
+        <div class="grp">Google 일본 출하 점유율 · IDC</div>
+        <div class="rows" data-scale="0,14"><div class="row" data-tip="IDC Japan 2023년 연간."><div class="who"><b>2023</b><small>연간 · 3위</small></div><div class="track"><i class="bar p" data-v="10.7" style="--i:0"></i></div><div class="val">10.7%</div></div><div class="row" data-tip="IDC Japan 2024년 연간. 잇단 가격 인상 속 하락."><div class="who"><b>2024</b><small>연간 · 3위 · 출하 −18.2%</small></div><div class="track"><i class="bar p" data-v="8.7" style="--i:1"></i></div><div class="val">8.7%</div></div><div class="row" data-tip="IDC 2025년 2분기(기사 인용). 연간 값은 찾지 못함."><div class="who"><b class="me">2025 Q2</b><small>분기 · 2위 · 출하 +57.8%</small></div><div class="track"><i class="bar x" data-v="12.9" style="--i:2"></i></div><div class="val">12.9%</div></div></div>
+        <p class="lede fx-up" style="--d:.7s;margin-top:24px;max-width:60ch">Counterpoint는 <strong>통신사 반납 프로그램</strong>(할부 뒤 기기를 반납하면 잔금 면제)이 a 시리즈 판매를 끌었다고 설명한다. IDC는 2024년 하락 때 잇단 가격 인상과 a 모델 전략이 계속 통할지 의문을 제기했다.</p>
+      </div>
+    </div>
+    <p class="src">IDC Japan(2023·2024), 2025 Q2는 IDC 인용 기사(businessnetwork.jp), Counterpoint(HelenTech 인용 포함). 연간과 분기 값을 한 축에 놓았으므로 직접 비교는 주의. 2025년 연간·2026년 IDC 일본 수치는 찾지 못함.</p>
+  </div>
+</section>
+
+<!-- 06 LINEUP -->
+<section class="slide" id="lineup" aria-label="라인업">
+  <div class="wrap">
+    <p class="kicker"><b>04</b> / Lineup</p>
+    <h2 class="hl" style="margin-bottom:18px"><span class="ln" style="--i:0"><span>해마다 같은 리듬:</span></span><span class="ln" style="--i:1"><span class="red">8월 플래그십 4종 + 봄 a 1종.</span></span></h2>
+    <div class="legend"><span><i class="sw x"></i>플래그십 (일반 · Pro · Pro XL · Pro Fold)</span><span><i class="sw" style="background:#EEEDEB"></i>a 시리즈</span><span><i class="sw w"></i>루머 · 공식 발표 없음</span></div>
+    <div class="cal-wrap fx-up" style="--d:.35s;margin-top:18px"><div class="cal"><div class="mh"></div><div class="mh">1월</div><div class="mh">2월</div><div class="mh">3월</div><div class="mh">4월</div><div class="mh">5월</div><div class="mh">6월</div><div class="mh">7월</div><div class="mh">8월</div><div class="mh">9월</div><div class="mh">10월</div><div class="mh">11월</div><div class="mh">12월</div><div class="y">2024</div><div></div><div></div><div></div><div></div><div><span class="ev a">8a</span></div><div></div><div></div><div><span class="ev f">Pixel 9 · 4종</span></div><div></div><div></div><div></div><div></div><div class="y">2025</div><div></div><div></div><div><span class="ev a">9a</span></div><div></div><div></div><div></div><div></div><div><span class="ev f">Pixel 10 · 4종</span></div><div></div><div></div><div></div><div></div><div class="y">2026</div><div></div><div><span class="ev a">10a</span></div><div></div><div></div><div></div><div></div><div></div><div><span class="ev f">Pixel 11 · 4종</span></div><div></div><div></div><div></div><div></div><div class="y">2027<small>루머</small></div><div></div><div><span class="ev r a">11a ?</span></div><div></div><div></div><div></div><div></div><div></div><div><span class="ev r f">Pixel 12 ?</span></div><div></div><div></div><div></div><div></div></div></div>
+    <div class="tl" style="margin-top:30px">
+      <div class="fx-up" style="--d:.6s"><div class="k">01</div><h3>플래그십은 8월로</h3><p>2024년 Pixel 9부터 발표가 예년 10월에서 <strong>8월</strong>로 당겨졌다. 2025년 8월 20일, 2026년 8월 12일 발표.</p></div>
+      <div class="fx-up" style="--d:.75s"><div class="k">02</div><h3>a 시리즈는 점점 일찍</h3><p>8a 5월 → 9a 3월 → 10a 2월. 10a는 iPhone 17e 공개가 예상되던 직전에 발표됐다(Bloomberg).</p></div>
+      <div class="fx-up" style="--d:.9s"><div class="k">03</div><h3>2027년은 루머뿐</h3><p class="me"><b>RUMOR</b>Pixel 11a 2027년 2~3월(Tensor G6, 8GB), Pixel 12 8월(Tensor G7 "LaJolla"). 구글은 확인하지 않았다.</p></div>
+    </div>
+    <p class="src" style="position:static;margin-top:26px">발표 월 기준. Google 블로그, Bloomberg, MacRumors, PhoneArena · 루머: Android Authority, Gizmochina. 2027년 11a 계획은 2024년 10월 Android Authority가 본 구글 내부 문서에도 나온다.</p>
+  </div>
+</section>
+
+<!-- 07 PRICE -->
+<section class="slide" id="price" aria-label="가격">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="kicker"><b>05</b> / Price</p>
+        <h2 class="hl"><span class="ln" style="--i:0"><span>a는 499달러 그대로,</span></span><span class="ln" style="--i:1"><span class="red">플래그십은 처음 올랐다.</span></span></h2>
+        <div class="stats2 fx-up" style="--d:.4s">
+          <div><div class="big">$<span class="cnt" data-to="499">499</span></div><p class="big-cap">a 시리즈 · 3년 동결</p></div>
+          <div><div class="big red">+$<span class="cnt" data-to="100">100</span></div><p class="big-cap">Pixel 11 시작가 · 799 → 899</p></div>
+        </div>
+        <p class="lede fx-up" style="--d:.55s">다만 Pixel 11·11 Pro의 시작가는 <strong>전년 256GB 모델 값과 같다.</strong> 128GB 모델이 없어지면서 시작가가 오른 것이다(TechCrunch). 같은 용량끼리 실제로 오른 것은 Pro XL과 Pro Fold다. 업계 기사들은 메모리 가격 급등을 원인으로 든다.</p>
+      </div>
+      <div class="chart">
+        <div class="legend"><span><i class="sw x"></i>최신 세대</span><span><i class="sw p"></i>이전 세대</span></div>
+        <div class="grp">미국 시작가 · 달러</div>
+        <div class="rows" data-scale="0,2000"><div class="row" data-tip="8a(2024-05), 9a(2025-03), 10a(2026-02) 모두 499달러."><div class="who"><b class="me">Pixel 8a · 9a · 10a</b><small>2024–2026 · a 시리즈</small></div><div class="track"><i class="bar x" data-v="499" style="--i:0"></i></div><div class="val">$499</div></div><div class="row" data-tip="Pixel 8보다 100달러 인상."><div class="who"><b>Pixel 9</b><small>2024 · 기본형</small></div><div class="track"><i class="bar p" data-v="799" style="--i:1"></i></div><div class="val">$799</div></div><div class="row" data-tip="128GB부터."><div class="who"><b>Pixel 10</b><small>2025 · 기본형</small></div><div class="track"><i class="bar p" data-v="799" style="--i:2"></i></div><div class="val">$799</div></div><div class="row" data-tip="256GB부터. 128GB 모델 없어짐."><div class="who"><b class="me">Pixel 11</b><small>2026 · 기본형</small></div><div class="track"><i class="bar x" data-v="899" style="--i:3"></i></div><div class="val">$899</div></div><div class="row" data-tip="2024-08 발표."><div class="who"><b>Pixel 9 Pro XL</b><small>2024</small></div><div class="track"><i class="bar p" data-v="1099" style="--i:4"></i></div><div class="val">$1,099</div></div><div class="row" data-tip="2025-08 발표."><div class="who"><b>Pixel 10 Pro XL</b><small>2025</small></div><div class="track"><i class="bar p" data-v="1199" style="--i:5"></i></div><div class="val">$1,199</div></div><div class="row" data-tip="같은 256GB끼리 1,199 → 1,299달러."><div class="who"><b class="me">Pixel 11 Pro XL</b><small>2026 · 같은 용량 +100</small></div><div class="track"><i class="bar x" data-v="1299" style="--i:6"></i></div><div class="val">$1,299</div></div><div class="row" data-tip="2025-08 발표, 10월 출시."><div class="who"><b>Pixel 10 Pro Fold</b><small>2025</small></div><div class="track"><i class="bar p" data-v="1799" style="--i:7"></i></div><div class="val">$1,799</div></div><div class="row" data-tip="1,799 → 1,899달러."><div class="who"><b class="me">Pixel 11 Pro Fold</b><small>2026 · 같은 용량 +100</small></div><div class="track"><i class="bar x" data-v="1899" style="--i:8"></i></div><div class="val">$1,899</div></div></div>
+      </div>
+    </div>
+    <p class="src">미국 시작가, 공식 발표 기준(Google 블로그·MacRumors·Droid Life·TechCrunch·Bloomberg). Pixel 9 Pro Fold 가격은 조사하지 않음. Pixel 11a 599달러설은 루머.</p>
+  </div>
+</section>
+
+<!-- 08 SILICON -->
+<section class="slide" id="chip" aria-label="칩과 하드웨어">
+  <div class="wrap">
+    <p class="kicker"><b>06</b> / Silicon</p>
+    <h2 class="hl"><span class="ln" style="--i:0"><span>칩은 삼성에서</span></span><span class="ln" style="--i:1"><span class="red">TSMC·MediaTek으로.</span></span></h2>
+    <div class="tl four">
+      <div class="fx-up" style="--d:.4s"><div class="k">G4</div><h3>2024 · Pixel 9</h3><p><b>생산</b>삼성 4nm</p><p><b>모뎀</b>삼성 Exynos 5400 · 위성 연결</p><p><b>탑재</b>Pixel 9 시리즈, 9a, 10a</p></div>
+      <div class="fx-up" style="--d:.55s"><div class="k">G5</div><h3>2025 · Pixel 10</h3><p class="me"><b>생산</b>TSMC 3nm · 첫 TSMC 생산</p><p><b>모뎀</b>삼성 Exynos 유지</p><p><b>구글 발표 향상폭 (G4 대비)</b>CPU 34% · TPU 최대 60%</p></div>
+      <div class="fx-up" style="--d:.7s"><div class="k">G6</div><h3>2026 · Pixel 11</h3><p><b>생산</b>TSMC 3nm (N3P)</p><p class="me"><b>모뎀</b>MediaTek · 첫 비삼성 모뎀</p><p><b>구글 발표 향상폭 (G5 대비)</b>웹 25% · 앱 실행 15% · TPU 50%</p></div>
+      <div class="fx-up" style="--d:.85s"><div class="k">G7</div><h3>2027 · Pixel 12 <span class="tag g">RUMOR</span></h3><p><b>코드명</b>"LaJolla"</p><p><b>공정 · 성능</b>정보 없음. 2nm설은 추측 수준</p></div>
+    </div>
+    <div class="heavy">
+      <div class="fx-up" style="--d:1s"><div class="n">256GB</div><div class="t">Pixel 11 기본 저장용량 (Pixel 10은 128GB부터)</div></div>
+      <div class="fx-up" style="--d:1.1s"><div class="n">12GB</div><div class="t">Pixel 10·11 기본 RAM · Pixel 10a는 8GB</div></div>
+      <div class="fx-up" style="--d:1.2s"><div class="n">ZONED UFS</div><div class="t">Pixel 10·11 Pro 계열 512GB·1TB · Pixel 10 기본은 UFS 4.0</div></div>
+    </div>
+    <p class="src" style="position:static;margin-top:26px">G6 공정은 구글 하드웨어 부사장 발언 보도(GCN) 기준. "구글 최초 2nm"로 쓴 기사도 있어 구글 공식 사양표 재확인 필요. 향상폭은 구글 발표치(독립 측정 아님). GSMArena·구글 스토어 사양표.</p>
+  </div>
+</section>
+
+<!-- 09 AI -->
+<section class="slide" id="ai" aria-label="AI 전략">
+  <div class="wrap">
+    <p class="kicker"><b>07</b> / Software · AI</p>
+    <h2 class="hl"><span class="ln" style="--i:0"><span>사양이 아니라</span></span><span class="ln" style="--i:1"><span class="red">Gemini로 판다.</span></span></h2>
+    <div class="tl">
+      <div class="fx-up" style="--d:.45s"><div class="k">2024</div><h3>대화한다 · Pixel 9</h3><p><b>대표 기능</b>Gemini Live(자유 대화), 기기 안에서 도는 멀티모달 Gemini Nano, Pixel Screenshots, Add Me</p><p><b>묶음 구독</b>Pro 구매자에게 Gemini Advanced 1년</p></div>
+      <div class="fx-up" style="--d:.6s"><div class="k">2025</div><h3>먼저 제안한다 · Pixel 10</h3><p><b>대표 기능</b>Magic Cue(필요한 정보를 먼저 꺼내 줌), 생성형 AI 100배 줌. 9a는 500달러 이하에서 Gemini Nano를 넣은 유일한 제품군이라고 구글이 내세움</p><p><b>묶음 구독</b>Pro·Pro XL 구매자에게 Google AI Pro 1년</p></div>
+      <div class="fx-up" style="--d:.75s"><div class="k">2026</div><h3>대신 한다 · Pixel 11</h3><p class="me"><b>Gemini Intelligence</b>40개 넘는 앱에서 주문·예약을 대신 처리. Magic Cue는 Proactive Assistance로 개편, Private AI Compute로 데이터 보호</p><p><b>묶음 구독</b>Pro 계열 구매자에게 Google AI Pro 6개월(전년의 절반)</p></div>
+    </div>
+    <div class="heavy">
+      <div class="fx-up" style="--d:.95s"><div class="n">7 YEARS</div><div class="t">OS·보안·기능 업데이트 · Pixel 8(2023)부터, 10a·11까지 유지</div></div>
+      <div class="fx-up" style="--d:1.05s"><div class="n red">NANO V3</div><div class="t">구글 개발자 문서상 Pixel 10만 지원 → 2년 된 Pixel 9는 v2. "7년 업데이트 = 최신 AI"는 아니라는 지적</div></div>
+      <div class="fx-up" style="--d:1.15s"><div class="n">IDC</div><div class="t">AI 소프트웨어 경쟁은 칩셋보다 따라 하기 어렵다. 다만 Pixel 11이 점유율을 바꾸지는 못할 것</div></div>
+    </div>
+    <p class="src" style="position:static;margin-top:26px">Google 블로그(Pixel 9·9a·11, 7년 업데이트), 9to5Google, The Register, Hot Hardware, Android Authority, IDC 블로그. 기능 설명은 구글 발표 기준.</p>
+  </div>
+</section>
+
+<!-- 10 MARKET OUTLOOK -->
+<section class="slide" id="market" aria-label="시장 전망">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="kicker"><b>08</b> / Outlook · Market</p>
+        <h2 class="hl"><span class="ln" style="--i:0"><span>시장은 두 해 연속</span></span><span class="ln" style="--i:1"><span class="red">두 자릿수로 줄어든다.</span></span></h2>
+        <div class="stats2 fx-up" style="--d:.4s">
+          <div><div class="big red">−<span class="cnt" data-to="14.0" data-dec="1">14.0</span><small>%</small></div><p class="big-cap">2026 · 10.9억 대</p></div>
+          <div><div class="big red">−<span class="cnt" data-to="12.6" data-dec="1">12.6</span><small>%</small></div><p class="big-cap">2027 · 9.53억 대 · 2012년 이후 최저</p></div>
+        </div>
+        <p class="lede fx-up" style="--d:.55s">원인은 <strong>메모리 가격.</strong> IDC는 공급 정상화 시점을 2027년 중반에서 2028년 하반기로 미뤘다. Android 출하는 2026년 21.4%, 2027년 15.8% 줄어 타격이 더 크다고 본다. 실제 2026 Q3 세계 출하는 IDC 기준 21.2%, Counterpoint 기준 20% 줄었다.</p>
+      </div>
+      <div class="chart">
+        <div class="legend"><span><i class="sw x"></i>최신 전망 (2026년 12월)</span><span><i class="sw p"></i>이전 전망</span></div>
+        <div class="grp">2026년 세계 출하 전망 · IDC 발표 시점별</div>
+        <div class="rows" data-scale="-18,4"><div class="row" data-tip="메모리 정상화 2027년 중반으로 봄."><div class="who"><b>2026년 2월 발표</b><small>약 11억 대</small></div><div class="track"><i class="bar p" data-v="-12.9" style="--i:0"></i></div><div class="val">−12.9%</div></div><div class="row" data-tip="IDC 블로그."><div class="who"><b>2026년 5월 발표</b><small>10.9억 대</small></div><div class="track"><i class="bar p" data-v="-13.9" style="--i:1"></i></div><div class="val">−13.9%</div></div><div class="row" data-tip="IDC 점유율 페이지."><div class="who"><b>2026년 8월 발표</b><small>약 10억 대</small></div><div class="track"><i class="bar p" data-v="-16.7" style="--i:2"></i></div><div class="val">−16.7%</div></div><div class="row" data-tip="메모리 정상화 2028년 하반기로 봄."><div class="who"><b class="me">2026년 12월 발표</b><small>10.9억 대 · 최신</small></div><div class="track"><i class="bar x" data-v="-14.0" style="--i:3"></i></div><div class="val">−14.0%</div></div></div>
+        <div class="grp">2027년 세계 출하 전망</div>
+        <div class="rows" data-scale="-18,4"><div class="row" data-tip="2027년 반등을 예상했었음."><div class="who"><b>2026년 2월 발표</b></div><div class="track"><i class="bar p" data-v="2" style="--i:4"></i></div><div class="val">+2%</div></div><div class="row" data-tip="IDC 블로그."><div class="who"><b>2026년 5월 발표</b></div><div class="track"><i class="bar p" data-v="-1.1" style="--i:5"></i></div><div class="val">−1.1%</div></div><div class="row" data-tip="2012년 이후 최저."><div class="who"><b class="me">2026년 12월 발표</b><small>9.53억 대 · 최신</small></div><div class="track"><i class="bar x" data-v="-12.6" style="--i:6"></i></div><div class="val">−12.6%</div></div></div>
+      </div>
+    </div>
+    <p class="src">IDC 보도자료·블로그(2026년 2·5·8·12월), Counterpoint(FoneArena 인용). 8월 발표의 2027년 수치는 찾지 못함. 전망은 조사기관 추정이며 이후 바뀔 수 있음.</p>
+  </div>
+</section>
+
+<!-- 11 PIXEL EVIDENCE -->
+<section class="slide" id="evidence" aria-label="Pixel 전망의 근거">
+  <div class="wrap">
+    <p class="kicker"><b>09</b> / Outlook · Pixel</p>
+    <h2 class="sumhl"><span class="ln" style="--i:0"><span>Pixel 전망의</span></span><span class="ln" style="--i:1"><span class="red">근거는 엇갈린다.</span></span></h2>
+    <div class="sum">
+      <div class="col fx-up" style="--d:.45s;--c:var(--red)"><h3>긍정</h3><ul>
+        <li><b>+14% · +16%</b><span>2026 Q1·Q2 Pixel 출하. 시장이 줄 때도 성장 (Counterpoint)</span></li>
+        <li><b>+25%</b><span>700~999달러(도매가) 보급형 플래그십 구간의 2025년 판매. 가장 빠른 성장 (Counterpoint)</span></li>
+        <li><b>규모</b><span>메모리 부족 속에서 작은 브랜드보다 조달이 유리 (IDC)</span></li></ul></div>
+      <div class="col fx-up" style="--d:.6s;--c:var(--context)"><h3>부정 · 중립</h3><ul>
+        <li><b>7% → 6%</b><span>미국 출시 분기 점유율. Pixel 11 출하는 Pixel 10보다 적음 (Counterpoint)</span></li>
+        <li><b>~1.1%</b><span>IDC: Pixel 11이 세계 점유율을 바꾸지 못할 것</span></li>
+        <li><b>$899</b><span>Pixel 11은 보급형 플래그십 구간 안이지만 상단으로 이동</span></li></ul></div>
+      <div class="col fx-up" style="--d:.75s;--c:#4A4A51"><h3>구조 · 불확실</h3><ul>
+        <li><b>22개국</b><span>Pixel 10 판매국 수. iPhone은 128개국 이상 (Droid Life)</span></li>
+        <li><b>$599?</b><span>Pixel 11a 100달러 인상 루머. a 의존도가 큰 일본에 영향</span></li>
+        <li><b>10a ≈ 9a</b><span>같은 가격에 하드웨어도 거의 같음 (Counterpoint)</span></li></ul></div>
+      <div class="redcard next fx-up" style="--d:.9s">
+        <span class="sig">in short.</span>
+        <div class="lab">한 줄 요약</div>
+        <div class="n" style="font-family:var(--display-ko);font-size:clamp(30px,2.6vw,44px);line-height:1.15">작지만<br>커지는 중</div>
+        <p class="t">시장이 줄어든 2026년 상반기에도 성장했지만, Pixel 11 출시 분기는 전년보다 약했다.</p>
+      </div>
+    </div>
+    <p class="src" style="position:static;margin-top:30px">Counterpoint(기사 인용 포함), IDC 블로그, Droid Life, Gizmochina. 2026 Q3 Pixel 세계 증감률은 찾지 못함. 점유율·증감률은 조사기관의 출하(sell-in) 추정치이며 구글은 판매량을 공개하지 않음.</p>
+  </div>
+</section>
+
+<!-- 12 SYNTHESIS -->
+<section class="slide" id="synthesis" aria-label="종합 전망">
+  <div class="wrap">
+    <p class="kicker"><b>10</b> / Outlook · Synthesis</p>
+    <h2 class="hl" style="font-size:clamp(38px,5vw,86px)"><span class="ln" style="--i:0"><span>종합 전망은</span></span><span class="ln" style="--i:1"><span class="red">발표자의 추정입니다.</span></span></h2>
+    <div class="tl">
+      <div class="fx-up" style="--d:.45s"><div class="k">2027 H1</div><h3>일본 강세가 약해질 수 있다</h3><p class="me"><b>추정</b>Pixel 11a가 가격을 올리면 일본에서의 강세가 약해질 수 있다.</p><p><b>근거</b>일본 성장은 a 시리즈가 끌었다. 11a 가격은 아직 루머 단계.</p></div>
+      <div class="fx-up" style="--d:.6s"><div class="k">2027</div><h3>점유율은 유지, 대수는 감소</h3><p class="me"><b>추정</b>세계 점유율은 1% 안팎을 유지하고, 시장이 주는 만큼 대수는 줄 가능성.</p><p><b>근거</b>IDC 2027년 −12.6% 전망, Pixel 점유율 다섯 분기 1.0~1.3%.</p></div>
+      <div class="fx-up" style="--d:.75s"><div class="k">2027.08</div><h3>미국은 출시 분기에 다시 뛴다</h3><p class="me"><b>추정</b>Pixel 12(Tensor G7)가 나오면 미국 3분기 점유율은 다시 오를 것.</p><p><b>근거</b>2025·2026년 모두 출시 분기에만 6~7%.</p></div>
+    </div>
+    <p class="src" style="position:static;margin-top:30px">이 장은 조사기관 전망이 아니라 조사기관 추정치 위에 쌓은 추정이다. Pixel만을 다룬 기관의 2027년 수치 전망은 찾지 못했다.</p>
+  </div>
+</section>
+
+<!-- 13 LIMITS -->
+<section class="slide" id="limits" aria-label="한계와 질의응답">
+  <div class="wrap">
+    <p class="kicker"><b>11</b> / Limits</p>
+    <h2 class="sumhl"><span class="ln" style="--i:0"><span>찾지 못한 것과</span></span><span class="ln" style="--i:1"><span class="red">엇갈린 것.</span></span></h2>
+    <div class="sum">
+      <div class="col fx-up" style="--d:.45s;--c:var(--muted)"><h3>찾지 못함</h3><ul>
+        <li><b>연간 대수</b><span>Pixel 출하 대수 2024~2026. 구글·조사기관 모두 공개치 없음</span></li>
+        <li><b>2024 점유율</b><span>세계 점유율, 미국 분기 값(Q3 4%만 기사로 확인)</span></li>
+        <li><b>Tensor G7</b><span>공정·성능 정보 없음. 코드명만 있음</span></li></ul></div>
+      <div class="col fx-up" style="--d:.6s;--c:var(--red)"><h3>엇갈림</h3><ul>
+        <li><b>3% vs 2%</b><span>2025 Q2 미국 점유율. Canalys vs Counterpoint</span></li>
+        <li><b>18% vs 35%</b><span>Counterpoint 2025 Q3 Pixel 증가율. 속보 vs 이후 분기표</span></li>
+        <li><b>3nm vs 2nm</b><span>Tensor G6 공정 표기. 구글 임원 발언 보도(3nm N3P)를 따름</span></li></ul></div>
+      <div class="col fx-up" style="--d:.75s;--c:#4A4A51"><h3>자료의 성격</h3><ul>
+        <li><b>출하 추정</b><span>점유율은 조사기관의 sell-in 추정치</span></li>
+        <li><b>2차 출처</b><span>일부 수치는 기사가 조사기관을 인용한 것</span></li>
+        <li><b>루머</b><span>Pixel 11a·12·Tensor G7은 유출자 정보</span></li></ul></div>
+      <div class="redcard next fx-up" style="--d:.9s">
+        <div class="lab">Q &amp; A</div>
+        <div class="n" style="font-family:var(--display-ko);font-size:clamp(38px,3.4vw,58px)">감사합니다</div>
+        <p class="t">질문을 받겠습니다 · 자료 조회일 2026-12-14</p>
+        <span class="sig" style="margin:18px 0 0">thank you.</span>
+      </div>
+    </div>
+    <div class="byline" style="margin-top:36px"><span>이현창 · 230681 · 전남대학교 전자통신공학과</span><span>IDC · Counterpoint · Canalys · Google · 주요 IT 매체</span></div>
+  </div>
+</section>
+
+</main>
+
+<div id="tip" role="tooltip"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+  /* Respect the system's reduced-motion setting, but let the presenter switch motion back on. */
+  const sysReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let forced = location.hash === '#motion';
+  try { if (localStorage.getItem('xlo-motion') === 'on') forced = true; } catch (e) {}
+  const reduce = sysReduce && !forced;
+  document.documentElement.classList.toggle('calm', reduce);
+  const mo = document.getElementById('mo');
+  if (sysReduce) {
+    mo.hidden = false;
+    mo.textContent = forced ? '모션 끄기' : '모션 켜기';
+    mo.addEventListener('click', () => {
+      try { localStorage.setItem('xlo-motion', forced ? 'off' : 'on'); } catch (e) {}
+      history.replaceState(null, '', location.pathname + location.search + (forced ? '' : '#motion'));
+      location.reload();
+    });
+  }
+  const slides = [...document.querySelectorAll('.slide')];
+  const navLinks = [...document.querySelectorAll('.links a')];
+  const count = document.getElementById('count');
+  const prog = document.getElementById('prog');
+
+  /* ---- hero zone columns: one key domain per zone ---- */
+  const fills = [28.6,28.6,100.0,42.9,42.9,42.9,85.7];
+  const tone = ['#4A4A51','#4A4A51','var(--red)','#4A4A51','#4A4A51','#4A4A51','var(--red)'];
+  const zc = document.getElementById('zcols');
+  fills.forEach((f, i) => {
+    const c = document.createElement('div'); c.className = 'zcol';
+    const fill = document.createElement('i'); fill.style.height = f + '%'; fill.style.background = tone[i]; fill.style.setProperty('--i', i);
+    c.appendChild(fill); zc.appendChild(c);
+  });
+
+  /* ---- bars: place every bar on its chart's single scale ---- */
+  document.querySelectorAll('.rows[data-scale]').forEach(rows => {
+    const [lo, hi] = rows.dataset.scale.split(',').map(Number);
+    const span = hi - lo, zeroPct = (0 - lo) / span * 100;
+    rows.querySelectorAll('.track').forEach(tr => {
+      if (lo < 0) { const z = document.createElement('i'); z.className = 'zero'; z.style.left = zeroPct + '%'; tr.prepend(z); }
+      const bar = tr.querySelector('.bar'); if (!bar) return;
+      const v = +bar.dataset.v; const w = Math.abs(v) / span * 100;
+      if (v >= 0) { bar.classList.add('pos'); bar.style.left = zeroPct + '%'; bar.style.width = `max(4px, ${w}%)`; }
+      else { bar.classList.add('neg'); bar.style.width = `max(4px, ${w}%)`; bar.style.left = `calc(${zeroPct}% - max(4px, ${w}%))`; }
+    });
+  });
+
+  /* ---- laurels, drawn from rotated leaves ---- */
+  document.querySelectorAll('svg.lf').forEach(svg => {
+    const ns = 'http://www.w3.org/2000/svg';
+    const g = document.createElementNS(ns, 'g');
+    if (svg.classList.contains('flip')) g.setAttribute('transform', 'translate(60 0) scale(-1 1)');
+    const stem = document.createElementNS(ns, 'path');
+    stem.setAttribute('d', 'M46 112 Q14 82 22 18'); stem.setAttribute('fill', 'none'); stem.setAttribute('stroke', '#E8302F'); stem.setAttribute('stroke-width', '2');
+    g.appendChild(stem);
+    for (let k = 0; k < 7; k++) {
+      const t = k / 6, x = 46 - 30 * t + 6 * Math.sin(t * 3), y = 108 - 88 * t;
+      [-1, 1].forEach(side => {
+        const e = document.createElementNS(ns, 'ellipse');
+        e.setAttribute('cx', x + side * 7); e.setAttribute('cy', y); e.setAttribute('rx', 4); e.setAttribute('ry', 9);
+        e.setAttribute('fill', '#E8302F'); e.setAttribute('opacity', side < 0 ? .95 : .7);
+        e.setAttribute('transform', `rotate(${side * 38 + 10} ${x + side * 7} ${y})`);
+        g.appendChild(e);
+      });
+    }
+    svg.appendChild(g);
+  });
+
+  /* ---- τsw line chart, one log2 x-scale and one linear y-scale ---- */
+  (() => {
+    const svg = document.getElementById('tsw'), ns = 'http://www.w3.org/2000/svg';
+    if (!svg) return;
+    const X0 = 56, X1 = 520, Y0 = 312, Y1 = 28;
+    const px = v => X0 + (Math.log2(v) - 1) / 4 * (X1 - X0);
+    const py = v => Y0 - (v - 3) / 3 * (Y0 - Y1);
+    const el = (t, a, parent = svg) => { const n = document.createElementNS(ns, t); for (const k in a) n.setAttribute(k, a[k]); parent.appendChild(n); return n; };
+    [3, 4, 5, 6].forEach(v => { el('line', { x1: X0, x2: X1, y1: py(v), y2: py(v), class: 'gridl' }); el('text', { x: X0 - 12, y: py(v) + 4, 'text-anchor': 'end', class: 'tick' }).textContent = v.toFixed(1); });
+    [2, 4, 8, 16, 32].forEach(v => { el('text', { x: px(v), y: Y0 + 24, 'text-anchor': 'middle', class: 'tick' }).textContent = v; });
+    el('text', { x: X1, y: Y0 + 46, 'text-anchor': 'end', class: 'tick' }).textContent = 'τsw (μs, log)';
+    el('text', { x: X0 - 12, y: Y1 - 12, 'text-anchor': 'end', class: 'tick' }).textContent = 'P99 ms';
+    el('line', { x1: px(8), x2: px(8), y1: Y1, y2: Y0, stroke: '#8C8B93', 'stroke-dasharray': '3 5', 'stroke-width': 1, opacity: .7 });
+    el('text', { x: px(8) + 8, y: Y1 + 12, class: 'tick' }).textContent = '교차 ≈ 8 μs';
+    const naive = [[2, 3.3], [8, 3.58], [32, 5.8]], xlo = [[2, 3.6], [8, 3.6], [32, 3.6]];
+    const path = (pts, cls) => { const p = el('path', { d: pts.map((q, i) => (i ? 'L' : 'M') + px(q[0]) + ' ' + py(q[1])).join(' '), class: cls + ' draw' }); const L = p.getTotalLength(); p.style.setProperty('--len', L); return p; };
+    path(naive, 'ln-p'); path(xlo, 'ln-x');
+    let i = 0;
+    const dots = (pts, fill, name) => pts.forEach(q => {
+      el('circle', { cx: px(q[0]), cy: py(q[1]), r: 6, fill, class: 'pt', style: `--i:${i++}` });
+      const h = el('circle', { cx: px(q[0]), cy: py(q[1]), r: 16, class: 'hit' });
+      h.dataset.tip = `${name} · τsw ${q[0]} μs → P99 ≈ ${q[1].toFixed(2)} ms`;
+    });
+    dots(naive, '#7A7A82', 'Secure-Naive'); dots(xlo, '#E8302F', 'proposed');
+    el('text', { x: px(32) + 12, y: py(5.8) + 5, class: 'lab-l' }).textContent = '5.8 ms';
+    el('text', { x: px(32) + 12, y: py(3.6) + 5, class: 'lab-l' }).textContent = '3.6 ms';
+    el('text', { x: px(2) - 2, y: py(3.3) + 24, class: 'tick' }).textContent = '3.3';
+  })();
+
+  /* ---- counters: final value is the resting text ---- */
+  const runCounters = root => {
+    if (reduce) return;
+    root.querySelectorAll('.cnt').forEach(n => {
+      const to = +n.dataset.to, dec = +(n.dataset.dec || 0), t0 = performance.now(), dur = 1300, delay = 450;
+      const fmt = v => v.toFixed(dec);
+      n.textContent = fmt(0);
+      const tick = now => {
+        const t = Math.min(1, Math.max(0, (now - t0 - delay) / dur));
+        const e = 1 - Math.pow(1 - t, 3);
+        n.textContent = fmt(to * e);
+        if (t < 1) requestAnimationFrame(tick); else n.textContent = fmt(to);
+      };
+      requestAnimationFrame(tick);
+    });
+  };
+
+  /* ---- replay a section's entrance each time it is reached ---- */
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      const s = e.target;
+      if (e.isIntersecting) { if (!s.classList.contains('play')) { s.classList.add('play'); runCounters(s); } }
+      else s.classList.remove('play');
+    }), { threshold: 0 });
+    slides.forEach(s => io.observe(s));
+  }
+
+  /* ---- current slide: counter, progress, nav ---- */
+  let cur = 0;
+  const update = () => {
+    const mid = innerHeight * 0.45;
+    let best = 0, bd = Infinity;
+    slides.forEach((s, i) => { const r = s.getBoundingClientRect(); const d = (r.top <= mid && r.bottom >= mid) ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid)); if (d < bd) { bd = d; best = i; } });
+    cur = best;
+    count.innerHTML = `<b>${String(cur + 1).padStart(2, '0')}</b> / ${String(slides.length).padStart(2, '0')}`;
+    prog.style.width = ((cur + 1) / slides.length * 100) + '%';
+    navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + slides[cur].id));
+  };
+  addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+  addEventListener('resize', update);
+  update();
+
+  const go = i => { i = Math.max(0, Math.min(slides.length - 1, i)); slides[i].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); };
+  addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    const k = e.key;
+    if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(k)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); go(cur - 1); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(slides.length - 1); }
+  });
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
+    e.preventDefault(); go(slides.indexOf(t));
+  }));
+  document.getElementById('fs').addEventListener('click', () => {
+    const d = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    else d.requestFullscreen?.().catch(() => {});
+  });
+
+  /* ---- tooltip ---- */
+  const tip = document.getElementById('tip');
+  let tipFor = null;
+  addEventListener('pointermove', e => {
+    const t = e.target.closest?.('[data-tip]');
+    if (t !== tipFor) { tipFor = t; if (t) { tip.textContent = t.dataset.tip; tip.classList.add('on'); } else tip.classList.remove('on'); }
+    if (t) {
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      let x = e.clientX + 16, y = e.clientY + 18;
+      if (x + w > innerWidth - 12) x = e.clientX - w - 16;
+      if (y + h > innerHeight - 12) y = e.clientY - h - 14;
+      tip.style.left = x + 'px'; tip.style.top = y + 'px';
+    }
+  }, { passive: true });
+
+  /* ---- cursor arrows: a trail at the pointer and a few drifting strays ---- */
+  if (reduce || !matchMedia('(pointer: fine)').matches) return;
+  const cv = document.getElementById('fx'), ctx = cv.getContext('2d');
+  let W, H, dpr;
+  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); addEventListener('resize', size);
+  const parts = [];
+  const strays = Array.from({ length: 9 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, r: Math.random() * 6.28, s: 7 + Math.random() * 4, a: .22 + Math.random() * .2, red: Math.random() < .25 }));
+  let lastSpawn = 0;
+  addEventListener('pointermove', e => {
+    const now = performance.now();
+    if (now - lastSpawn < 34) return; lastSpawn = now;
+    parts.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - .5) * 1.4, vy: (Math.random() - .5) * 1.4 - .3, r: -0.5 + (Math.random() - .5) * 1.2, vr: (Math.random() - .5) * .05, s: 6 + Math.random() * 5, life: 1, red: Math.random() < .35 });
+    if (parts.length > 60) parts.shift();
+  }, { passive: true });
+  const arrow = (x, y, r, s, col, a) => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(r); ctx.globalAlpha = a; ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(s * .95, s * .35); ctx.lineTo(s * .4, s * .45); ctx.lineTo(s * .3, s * 1.05); ctx.closePath(); ctx.fill(); ctx.restore();
+  };
+  const loop = () => {
+    ctx.clearRect(0, 0, W, H);
+    strays.forEach(p => { p.x += p.vx; p.y += p.vy; if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20; if (p.y < -20) p.y = H + 20; if (p.y > H + 20) p.y = -20; arrow(p.x, p.y, p.r, p.s, p.red ? '#E8302F' : '#C9C8CE', p.a); });
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy *= .97; p.r += p.vr; p.life -= .018;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      arrow(p.x, p.y, p.r, p.s, p.red ? '#E8302F' : '#EEEDEB', p.life * .75);
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
